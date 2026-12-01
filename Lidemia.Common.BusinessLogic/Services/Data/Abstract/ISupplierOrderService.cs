@@ -20,4 +20,6 @@ public interface ISupplierOrderService
     Task<IReadOnlyList<SupplierOrderModel>> GetCustomerSupplierOrders(long customerId, long supplierId, CancellationToken cancellationToken);
 
     Task<SupplierOrderModel?> GetCustomerSupplierOrder(long orderId, long customerId, long supplierId, CancellationToken cancellationToken);
+
+    Task<IDictionary<long, int>> GetSuppliersOrdersStats(CancellationToken cancellationToken);
 }

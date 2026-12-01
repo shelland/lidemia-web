@@ -1,5 +1,6 @@
 ﻿// Created on 20/11/2021 12:43 by Andrey Laserson
 
+using Lidemia.Core.Enums;
 using Lidemia.Core.Models.Base;
 using Lidemia.Core.Models.Misc.Meta;
 using Lidemia.DataAccess.Abstract;
@@ -31,6 +32,8 @@ public class OrderEntity : IDbEntity, IHasId<long>, IHasMetadata<OrderMetadata>
     public decimal TotalSum { get; set; }
 
     public decimal? TotalSumDiscount { get; set; }
+
+    public OrderStatus Status { get; set; }
 
     public int RowVersion { get; set; }
 

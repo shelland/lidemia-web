@@ -27,7 +27,7 @@ public class CustomerDashboardController : BaseController
         var viewedProductsCache = await this.redisService.GetCustomerViewedProducts(RequireEntityId, cancellationToken);
         var viewedProducts = viewedProductsCache != null ? await this.productService.GetProducts(viewedProductsCache.Items.Keys, cancellationToken) : [];
 
-        var viewModel = new CustomerDashboardViewModel(ViewedProducts: viewedProducts);
+        var viewModel = new CustomerDashboardViewModel(ViewedProducts: viewedProducts, ActiveOrders: []);
         return View(viewModel);
     }
 }

@@ -37,7 +37,8 @@ public class OrderMapper : IOrderMapper
             Customer = this.customerMapper.Map(source.Customer),
             TotalSum = source.TotalSum.ToPrice(),
             TotalSumDiscount = source.TotalSumDiscount?.ToPrice(),
-            Items = this.orderItemMapper.MapList(source.Items)
+            Items = this.orderItemMapper.MapList(source.Items),
+            Status = source.Status
         };
     }
 }

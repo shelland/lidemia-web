@@ -44,7 +44,11 @@ public class CustomerShoppingCartController : BaseController
         }
 
 
-        var viewModel = new ShoppingCartViewModel(Items: items, Total: totalSum, DiscountTotal: totalDiscountSum);
+        var viewModel = new ShoppingCartViewModel(
+            Items: items,
+            Total: totalSum.ToPrice(),
+            DiscountTotal: totalDiscountSum.ToPrice()
+        );
 
         return View(viewModel);
     }

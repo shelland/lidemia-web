@@ -6,6 +6,7 @@ using Lidemia.Common.BusinessLogic.Services.Data.Abstract;
 using Lidemia.Common.Mapper;
 using Lidemia.Core.Extensions;
 using Lidemia.Core.Models.Domain;
+using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Misc;
 using Lidemia.Core.Models.Service;
 using Lidemia.DataAccess.Repository.Abstract;
@@ -55,7 +56,7 @@ public class OrderService : IOrderService
         return result;
     }
 
-    public async Task<BasePagedListModel<OrderModel>> GetCustomerOrders(PagingInfoModel pagingInfo, long customerId, CancellationToken cancellationToken)
+    public async Task<BasePagedListModel<OrderModel>> GetCustomerOrders(CustomerOrdersFilterModel pagingInfo, long customerId, CancellationToken cancellationToken)
     {
         var orders = await this.orderRepository.GetCustomerOrders(customerId, pagingInfo, cancellationToken);
 

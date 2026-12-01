@@ -2,6 +2,7 @@
 
 using Lidemia.Core.Models.Base;
 using Lidemia.DataAccess.Abstract;
+using Microsoft.EntityFrameworkCore;
 
 namespace Lidemia.DataAccess.Entities;
 
@@ -18,6 +19,8 @@ public class ProductCategoryEntity : IDbEntity, IHasId<long>
     public long? ParentId { get; set; }
 
     public ProductCategoryEntity? Parent { get; set; }
+
+    public LTree? ParentPath { get; set; }
 
     public int RowVersion { get; set; }
 

@@ -2,7 +2,7 @@
 
 using Lidemia.Common.BusinessLogic.Services.Data.Abstract;
 using Lidemia.Core.Attributes;
-using Lidemia.Core.Models.Misc;
+using Lidemia.Core.Models.Dto;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lidemia.Controllers.Customer;
@@ -19,7 +19,7 @@ public class CustomerOrdersController : BaseController
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index([FromQuery] PagingInfoModel pagingInfo, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index([FromQuery] CustomerOrdersFilterModel pagingInfo, CancellationToken cancellationToken)
     {
         var orders = await this.orderService.GetCustomerOrders(pagingInfo, RequireEntityId, cancellationToken);
         return View(orders);

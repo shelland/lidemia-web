@@ -68,4 +68,9 @@ public class SupplierOrderService : ISupplierOrderService
         var order = await this.supplierOrderRepository.GetCustomerSupplierOrder(orderId, customerId, supplierId, cancellationToken);
         return order != null ? this.supplierOrderMapper.Map(order) : null;
     }
+
+    public Task<IDictionary<long, int>> GetSuppliersOrdersStats(CancellationToken cancellationToken)
+    {
+        return this.supplierOrderRepository.GetSuppliersOrdersStats(cancellationToken);
+    }
 }

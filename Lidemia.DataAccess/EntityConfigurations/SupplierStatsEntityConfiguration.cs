@@ -1,6 +1,7 @@
 ﻿// Created on 17/09/2026 21:53 by Laserson
 
 using Lidemia.DataAccess.Entities;
+using Lidemia.DataAccess.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -15,6 +16,8 @@ public class SupplierStatsEntityConfiguration : IEntityTypeConfiguration<Supplie
         builder.HasOne(x => x.Supplier)
             .WithOne(x => x.Stats)
             .HasForeignKey<SupplierStatsEntity>(e => e.SupplierId);
+
+        builder.Property(x => x.Stats).AsJsonb();
 
         builder.Property(e => e.RowVersion).HasDefaultValue(1);
 

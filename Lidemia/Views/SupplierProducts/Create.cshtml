@@ -34,17 +34,29 @@
 
     <div class="mb-3">
         <label class="form-label" for="title">@localizer["CreateProductTitle"]</label>
-        <input type="text" class="form-control" value="@Model.Product?.Title" id="title" name="title"/>
+        <input type="text" class="form-control" value="@Model.Product?.Title" id="title" name="title" />
     </div>
 
     <div class="mb-3">
         <label class="form-label" for="shortDescription">@localizer["CreateProductShortDescription"]</label>
-        <input type="text" class="form-control" value="@Model.Product?.ShortDescription" id="shortDescription" name="shortDescription"/>
+        <input type="text" class="form-control" value="@Model.Product?.ShortDescription" id="shortDescription" name="shortDescription" />
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label">@localizer["CreateProductCategory"]</label>
+        
+        
+        <div class="card">
+            <div class="card-body">
+                <div id="tree" aria-label="Product categories"></div>
+            </div>
+        </div>
+
     </div>
 
     <div class="mb-3">
         <label class="form-label">@localizer["CreateProductTags"]</label>
-        <input id="tags" type="text" class="form-control"/>
+        <input id="tags" type="text" class="form-control" />
     </div>
 
     <div class="mb-3">
@@ -56,7 +68,7 @@
 
         <div class="col-12 col-md-8">
             <label class="form-label" for="price">@localizer["CreateProductPrice"]</label>
-            <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" value="@Model.Product?.Price.NotNull().Value.ToString(CultureInfo.InvariantCulture)"/>
+            <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" value="@Model.Product?.Price.NotNull().Value.ToString(CultureInfo.InvariantCulture)" />
         </div>
 
         <div class="col-12 col-md-4">
@@ -75,30 +87,30 @@
 
         <div class="col-12 col-md-4">
             <label class="form-label" for="minQuantity">@localizer["CreateProductMinQuantity"]</label>
-            <input type="number" class="form-control" id="minQuantity" name="minQuantity" step="0.01" min="0" value="@Model.Product?.MinQuantity?.ToString(CultureInfo.InvariantCulture)"/>
+            <input type="number" class="form-control" id="minQuantity" name="minQuantity" step="0.01" min="0" value="@Model.Product?.MinQuantity?.ToString(CultureInfo.InvariantCulture)" />
         </div>
 
         <div class="col-12 col-md-4">
             <label class="form-label" for="maxQuantity">@localizer["CreateProductMaxQuantity"]</label>
-            <input type="number" class="form-control" id="maxQuantity" name="maxQuantity" step="0.01" min="0" value="@Model.Product?.MaxQuantity?.ToString(CultureInfo.InvariantCulture)"/>
+            <input type="number" class="form-control" id="maxQuantity" name="maxQuantity" step="0.01" min="0" value="@Model.Product?.MaxQuantity?.ToString(CultureInfo.InvariantCulture)" />
         </div>
 
         <div class="col-12 col-md-4">
             <label class="form-label" for="sku">@localizer["CreateProductSku"]</label>
-            <input type="text" class="form-control" id="sku" name="sku" maxlength="50" value="@Model.Product?.Sku"/>
+            <input type="text" class="form-control" id="sku" name="sku" maxlength="50" value="@Model.Product?.Sku" />
         </div>
 
     </div>
 
     <div class="mb-3">
         <label class="form-label" for="parentId">@localizer["CreateProductParentId"]</label>
-        <input type="number" class="form-control" id="parentId" name="parentId" min="1" step="1" value="@Model.Product?.ParentId"/>
+        <input type="number" class="form-control" id="parentId" name="parentId" min="1" step="1" value="@Model.Product?.ParentId" />
         <div class="form-text">@localizer["CreateProductParentIdHint"]</div>
     </div>
 
     <div class="mb-3">
         <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" id="hasDiscount" name="hasDiscount"/>
+            <input class="form-check-input" type="checkbox" role="switch" id="hasDiscount" name="hasDiscount" />
             <label class="form-check-label" for="hasDiscount">@localizer["CreateProductHasDiscount"]</label>
         </div>
 
@@ -111,17 +123,17 @@
 
             <div class="col-12 col-md-4">
                 <label class="form-label" for="discountPrice">@localizer["CreateProductDiscountPrice"]</label>
-                <input type="number" class="form-control" id="discountPrice" name="discountPrice" step="0.01" min="0"/>
+                <input type="number" class="form-control" id="discountPrice" name="discountPrice" step="0.01" min="0" />
             </div>
 
             <div class="col-12 col-md-4">
                 <label class="form-label" for="discountStartDate">@localizer["CreateProductDiscountStartDate"]</label>
-                <input type="datetime-local" class="form-control" id="discountStartDate" name="discountStartDate"/>
+                <input type="datetime-local" class="form-control" id="discountStartDate" name="discountStartDate" />
             </div>
 
             <div class="col-12 col-md-4">
                 <label class="form-label" for="discountEndDate">@localizer["CreateProductDiscountEndDate"]</label>
-                <input type="datetime-local" class="form-control" id="discountEndDate" name="discountEndDate"/>
+                <input type="datetime-local" class="form-control" id="discountEndDate" name="discountEndDate" />
             </div>
 
         </div>
@@ -131,7 +143,7 @@
     <div class="mb-3">
         <label class="form-label" for="images">@localizer["CreateProductImages"]</label>
 
-        <input type="file" class="form-control" id="images" name="images" accept="image/*" multiple/>
+        <input type="file" class="form-control" id="images" name="images" accept="image/*" multiple />
 
         <div class="form-text">@localizer["CreateProductImagesHint"]</div>
 
@@ -167,26 +179,29 @@
             </div>
 
             <div class="modal-body text-center">
-                <img id="imagePreviewModalImg" class="img-fluid" style="max-height: 70vh; object-fit: contain;" alt=""/>
+                <img id="imagePreviewModalImg" class="img-fluid" style="max-height: 70vh; object-fit: contain;" alt="" />
             </div>
 
         </div>
     </div>
 </div>
 
-<link rel="stylesheet" href="~/lib/tagify/tagify.css"/>
-<link rel="stylesheet" href="~/plugins/wysi/wysi.css"/>
+<link rel="stylesheet" href="~/lib/tagify/tagify.css" />
+<link rel="stylesheet" href="~/plugins/wysi/wysi.css" />
 
 @section Scripts
 {
     <script src="~/lib/tagify/tagify.js"></script>
     <script src="~/plugins/wysi/wysi.js"></script>
+    <script src="~/Pages/Scripts/CategoryTree.js"></script>
     <script src="~/Pages/Scripts/CreateProduct.js"></script>
 
     <script>
 
         var product = @(Model.Product != null ? Html.Raw(Model.Product.Serialize()) : "null");
         var photos = @(Html.Raw(Model.Photos.Serialize()));
+
+        var categories = @Html.Raw(Model.Categories.Serialize());
                 
         document.addEventListener("DOMContentLoaded", function() {
 
@@ -198,7 +213,7 @@
                     product: product,
                     photos: photos,
                     primaryPhotoId: @(primaryPhotoId is > 0 ? primaryPhotoId.ToString() : "null")
-                },
+                        },
                 labels: {
                     removeImage: '@localizer["CreateProductImageRemove"]',
                     viewImage: '@localizer["CreateProductImageView"]',
@@ -210,4 +225,9 @@
         });
 
     </script>
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="~/Pages/Styles/CreateProduct.css"/>
 }

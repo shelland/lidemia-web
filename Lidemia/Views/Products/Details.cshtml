@@ -711,7 +711,7 @@
 
 <div class="modal fade" id="productRateFormModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-md">
-        <div class="modal-content text-center">
+        <div class="modal-content">
             <div class="modal-body">
                 <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 
@@ -731,18 +731,18 @@
     <link rel="stylesheet" href="~/Pages/Styles/ProductDetails.css"/>
 
     <!script type="application/ld+json">
-        {
-            "@@context": "https://schema.org/",
-            "@@type": "Product",
-            "name": "@Model.Product.Title",
-            "description": "@Model.Product.ShortDescription"
-            "productID": "@Model.Product.Id",
-            "aggregateRating": {
+    {
+        "@@context": "https://schema.org/",
+        "@@type": "Product",
+        "name": "@Model.Product.Title",
+        "description": "@Model.Product.ShortDescription"
+        "productID": "@Model.Product.Id",
+        "aggregateRating": {
             "@@type": "AggregateRating",
             "ratingValue": @(Model.Product.ReviewStats?.AverageRatingOverall ?? 0),
             "reviewCount": @(Model.Product.ReviewStats?.TotalRates ?? 0)
         }
-        }
+    }
     </!script>
 }
 

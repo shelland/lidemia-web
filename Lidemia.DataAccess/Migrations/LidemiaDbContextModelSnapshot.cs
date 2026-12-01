@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Lidemia.Core.Models.Misc;
 using Lidemia.Core.Models.Misc.Meta;
 using Lidemia.DataAccess.Context;
+using Lidemia.DataAccess.Entities;
 using Lidemia.DataAccess.Entities.Misc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -20,7 +21,7 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261127064228_m9";
+    public override string LastMigrationId => "20261201083340_m13";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -29,6 +30,7 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("ProductVersion", "11.0.0")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+        NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "ltree");
         NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
@@ -609,6 +611,10 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                     .HasDefaultValue(1)
                     .HasColumnName("row_version");
 
+                b.Property<int>("Status")
+                    .HasColumnType("integer")
+                    .HasColumnName("status");
+
                 b.Property<decimal>("TotalSum")
                     .HasColumnType("numeric")
                     .HasColumnName("total_sum");
@@ -853,6 +859,10 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("ParentId")
                     .HasColumnType("bigint")
                     .HasColumnName("parent_id");
+
+                b.Property<string>("ParentPath")
+                    .HasColumnType("ltree")
+                    .HasColumnName("parent_path");
 
                 b.Property<int>("RowVersion")
                     .ValueGeneratedOnAdd()
@@ -1743,10 +1753,6 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bigint")
                     .HasColumnName("supplier_id");
 
-                b.Property<double>("AverageRating")
-                    .HasColumnType("double precision")
-                    .HasColumnName("average_rating");
-
                 b.Property<DateTimeOffset>("CreateDate")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("timestamp with time zone")
@@ -1763,13 +1769,10 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                     .HasDefaultValue(1)
                     .HasColumnName("row_version");
 
-                b.Property<int>("TotalOrders")
-                    .HasColumnType("integer")
-                    .HasColumnName("total_orders");
-
-                b.Property<int>("TotalProducts")
-                    .HasColumnType("integer")
-                    .HasColumnName("total_products");
+                b.Property<SupplierStatsDbPayload>("Stats")
+                    .IsRequired()
+                    .HasColumnType("jsonb")
+                    .HasColumnName("stats");
 
                 b.Property<DateTimeOffset?>("UpdateDate")
                     .HasColumnType("timestamp with time zone")

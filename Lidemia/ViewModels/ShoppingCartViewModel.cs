@@ -6,7 +6,7 @@ namespace Lidemia.ViewModels;
 
 public record ShoppingCartViewModel
 (
-    decimal Total,
-    decimal DiscountTotal,
+    Price Total,
+    Price DiscountTotal,
     IEnumerable<ShoppingCartItem>? Items
 );

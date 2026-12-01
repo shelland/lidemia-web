@@ -1,6 +1,7 @@
 ﻿// Created on 04/11/2026 14:01 by Laserson
 
 using FluentResults;
+using Lidemia.Core.Enums;
 using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Misc;
 using Lidemia.DataAccess.Entities;
@@ -23,4 +24,8 @@ public interface ISupplierOrderRepository : IRepository<SupplierOrderEntity, lon
 
     Task<SupplierOrderEntity?> GetCustomerSupplierOrder(long orderId, long customerId, long supplierId,
         CancellationToken cancellationToken);
+
+    Task<IDictionary<long, int>> GetSuppliersOrdersStats(CancellationToken cancellationToken);
+
+    Task<Result> SetOrderStatus(long orderId, long supplierId, OrderStatus status, CancellationToken cancellationToken);
 }

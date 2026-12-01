@@ -1,22 +1,21 @@
-﻿<Project Sdk="Aspire.AppHost.Sdk/17.0.0">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
 		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
-		<AspireUseCliBundle>true</AspireUseCliBundle>
-		<UserSecretsId>3d5bf716-92e3-47f7-b64e-2f660e0ce87c</UserSecretsId>
+		<UserSecretsId>6535fe04-88ba-4440-870e-9310f52a06fa</UserSecretsId>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="MessagePack" Version="3.1.12" />
 		<PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.0" />
 		<PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\Lidemia.Admin\Lidemia.Admin.csproj" />
+		<ProjectReference Include="..\Lidemia.Scheduler\Lidemia.Scheduler.csproj" />
 		<ProjectReference Include="..\Lidemia.Storage\Lidemia.Storage.csproj" />
 		<ProjectReference Include="..\Lidemia\Lidemia.csproj" />
 	</ItemGroup>

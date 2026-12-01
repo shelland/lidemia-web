@@ -7,6 +7,7 @@ using Lidemia.Core.Attributes;
 using Lidemia.Core.Enums;
 using Lidemia.Core.Extensions;
 using Lidemia.Core.Models.Bus;
+using Lidemia.Core.Models.Domain;
 using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Misc;
 using Lidemia.Core.Models.Service;
@@ -26,6 +27,7 @@ public class SupplierProductsController : BaseController
     private readonly IObjectStorageService objectStorageService;
     private readonly IPublishEndpoint publishEndpoint;
     private readonly IProductPhotoService productPhotoService;
+    private readonly IProductCategoryService productCategoryService;
     private readonly ILogger<SupplierProductsController> logger;
 
     public SupplierProductsController(
@@ -34,6 +36,7 @@ public class SupplierProductsController : BaseController
         IObjectStorageService objectStorageService,
         IPublishEndpoint publishEndpoint,
         IProductPhotoService productPhotoService,
+        IProductCategoryService productCategoryService,
         ILogger<SupplierProductsController> logger)
     {
         this.productService = productService;
@@ -41,6 +44,7 @@ public class SupplierProductsController : BaseController
         this.objectStorageService = objectStorageService;
         this.publishEndpoint = publishEndpoint;
         this.productPhotoService = productPhotoService;
+        this.productCategoryService = productCategoryService;
         this.logger = logger;
     }
 
@@ -52,9 +56,9 @@ public class SupplierProductsController : BaseController
     }
 
     [HttpGet("Create")]
-    public async Task<IActionResult> Create()
+    public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
-        return View(new CreateProductViewModel(null, []));
+        return View(new CreateProductViewModel(null, [], await GetCategories(cancellationToken)));
     }
 
     [HttpGet("Edit/{id:long}")]
@@ -62,13 +66,13 @@ public class SupplierProductsController : BaseController
     {
         var product = await this.productService.GetById(id, cancellationToken);
 
-        if (product == null || product.Supplier.Id != RequireEntityId)
+        if (product == null || product.Supplier.NotNull().Id != RequireEntityId)
         {
             return RedirectToAction("Index");
         }
 
         var photos = await this.productPhotoService.GetProductPhotos(id, cancellationToken);
-        var viewModel = new CreateProductViewModel(product, photos);
+        var viewModel = new CreateProductViewModel(product, photos, await GetCategories(cancellationToken));
 
         return View("Create", viewModel);
     }
@@ -160,5 +164,19 @@ public class SupplierProductsController : BaseController
         this.logger.LogInformation("Uploaded {Count} images for product {ProductId}", uploads.Count, productId);
 
         return uploads;
+    }
+
+    private async Task<IReadOnlyList<ProductCategoryModel>> GetCategories(CancellationToken cancellationToken)
+    {
+        var categories = (await this.productCategoryService.GetCategories(cancellationToken)).ToList();
+        var newCategories = categories.ToLookup(x => x.Parent?.Id);
+
+        foreach (var c in categories)
+        {
+            c.Children = newCategories[c.Id].ToList();
+        }
+
+        var roots = newCategories[null].ToList(); // ParentId == null
+        return roots;
     }
 }

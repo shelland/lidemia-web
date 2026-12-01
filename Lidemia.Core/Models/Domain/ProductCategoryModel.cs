@@ -12,5 +12,7 @@ public class ProductCategoryModel : AbstractEntity<long>
 
     public ProductCategoryModel? Parent { get; set; }
 
+    public string? ParentPath { get; set; }
+
     public List<ProductCategoryModel> Children { get; set; } = [];
 }

@@ -1,26 +1,27 @@
 ﻿var CreateProduct = CreateProduct || (function () {
 
-	return {
+    return {
 
-		init: function (data) {
-			CreateProduct.urls = data.urls;
-			CreateProduct.values = data.values;
-			CreateProduct.values.photos = (data.values.photos || []).map(function (photo) {
-				return { photo: photo, file: null, uploaded: true };
-			});
-			CreateProduct.values.removedPhotoIds = [];
-			CreateProduct.values.primaryPhotoId = CreateProduct.normalizeId(data.values.primaryPhotoId);
-			CreateProduct.values.previewUrls = [];
-			CreateProduct.values.labels = data.labels || {};
+        init: function (data) {
+            CreateProduct.urls = data.urls;
+            CreateProduct.values = data.values;
+            CreateProduct.values.photos = (data.values.photos || []).map(function (photo) {
+                return { photo: photo, file: null, uploaded: true };
+            });
+            CreateProduct.values.removedPhotoIds = [];
+            CreateProduct.values.primaryPhotoId = CreateProduct.normalizeId(data.values.primaryPhotoId);
+            CreateProduct.values.previewUrls = [];
+            CreateProduct.values.labels = data.labels || {};
 
-			this.bindEvents();
+            this.bindEvents();
             this.initPlugins();
             this.renderImagesPreview();
+            this.initCategories();
 
             if (CreateProduct.values.product) {
                 this.loadProduct();
             }
-		},
+        },
 
         bindEvents: function () {
             document.getElementById("saveBtn").addEventListener("click", function () {
@@ -49,6 +50,7 @@
 
         loadProduct: function () {
             var product = CreateProduct.values.product;
+            CreateProduct.values.categoryId = CreateProduct.values.product.category.id;
 
             CreateProduct.values.tagify.addTags(product.tags);
 
@@ -88,11 +90,11 @@
                 ":" + pad(date.getMinutes());
         },
 
-		initPlugins: function () {
-			var regExp = Shared.getHashTagRegExp();
+        initPlugins: function () {
+            var regExp = Shared.getHashTagRegExp();
 
-			var tagify = new Tagify(document.getElementById("tags"), {
-				pattern: regExp
+            var tagify = new Tagify(document.getElementById("tags"), {
+                pattern: regExp
             });
 
             CreateProduct.values.tagify = tagify;
@@ -467,6 +469,8 @@
                 body: formData
             });
 
+            formData.append("categoryId", CreateProduct.values.categoryId)
+
             if (!response.ok) {
 
             }
@@ -480,8 +484,25 @@
 
             Shared.setLoading(false);
 
+        },
+
+        initCategories: function () {
+            const tree = new CategoryTree(
+                document.getElementById("tree"),
+                categories,
+                {
+                    onChange(id, node) {
+                        // statusEl.textContent = node ? `${node.name} (${id}; ${node.parentPath})` : "none";
+                        CreateProduct.values.categoryId = id;
+                    },
+                },
+            );
+
+            if (CreateProduct.values.product && CreateProduct.values.product.category.id) {
+                tree.select(product.category.id);
+            }            
         }
 
-	}
+    }
 
 })();

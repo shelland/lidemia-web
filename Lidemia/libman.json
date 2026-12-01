@@ -3,7 +3,7 @@
   "defaultProvider": "cdnjs",
     "libraries": [
         {
-            "library": "bootstrap@5.3.8",
+            "library": "bootstrap@5.3.9",
             "destination": "wwwroot/lib/bootstrap/",
             "files": [
                 "js/bootstrap.bundle.js",
@@ -11,7 +11,7 @@
             ]
         },
         {
-            "library": "microsoft-signalr@10.0.11",
+            "library": "microsoft-signalr@11.0.0",
             "destination": "wwwroot/lib/microsoft-signalr/",
             "files": [
                 "signalr.js"
@@ -22,7 +22,7 @@
             "destination": "wwwroot/lib/tagify/"
         },
         {
-            "library": "lodash.js@4.17.21",
+            "library": "lodash.js@4.18.1",
             "destination": "wwwroot/lib/lodash.js/",
             "files": [
                 "lodash.js"
@@ -30,7 +30,7 @@
         },
         {
             "provider": "jsdelivr",
-            "library": "@algolia/autocomplete-js@1.19.12",
+            "library": "@algolia/autocomplete-js@1.19.13",
             "destination": "wwwroot/lib/algolia/autocomplete-js/",
             "files": [
                 "dist/umd/index.production.js"

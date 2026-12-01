@@ -22,5 +22,13 @@
   {
     "outputFile": "wwwroot/Pages/Styles/Direct.css",
     "inputFile": "wwwroot/Pages/Styles/Direct.less"
+  },
+  {
+    "outputFile": "wwwroot/Pages/Styles/ProductsList.css",
+    "inputFile": "wwwroot/Pages/Styles/ProductsList.less"
+  },
+  {
+    "outputFile": "wwwroot/Pages/Styles/CreateProduct.css",
+    "inputFile": "wwwroot/Pages/Styles/CreateProduct.less"
   }
 ]

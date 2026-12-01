@@ -16,6 +16,8 @@ public class OrderModel : AbstractEntity<long>, IHasId<long>
 
     public Price? TotalSumDiscount { get; set; }
 
+    public OrderStatus Status { get; set; }
+
     public IEnumerable<OrderItemModel>? Items { get; set; } = [];
 }
 

@@ -20,9 +20,9 @@ public class SupplierStatsMapper : ISupplierStatsMapper
         }
 
         return new SupplierStatsModel(
-            TotalOrders: source.TotalOrders,
-            AverageRating: source.AverageRating,
-            TotalProducts: source.TotalProducts
+            TotalOrders: source.Stats.TotalOrders,
+            AverageRating: source.Stats.AverageRating,
+            TotalProducts: source.Stats.TotalProducts
         );
     }
 }

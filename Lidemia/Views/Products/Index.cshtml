@@ -50,7 +50,6 @@
             <!--/column -->
         </div>
         <!--/.row -->
-        
         @if (hasProducts)
         {
             <div class="grid grid-view projects-masonry shop mb-13">
@@ -94,7 +93,7 @@
                             <div class="post-header">
                                 <div class="d-flex flex-row align-items-center justify-content-between mb-2">
                                     <div class="post-category text-ash mb-0">Shoes</div>
-                                    <span class="ratings five"></span>
+                                    <span class="badge bg-pale-leaf text-leaf rounded-pill badge-rating">@product.ReviewStats?.AverageRatingOverall</span>
                                 </div>
                                 <h2 class="post-title h3 fs-22">
                                     <a href="@Url.Action("Details", "Products", new { id = product.Id, slug = product.Slug })" class="link-dark">@product.Title</a>
@@ -157,7 +156,20 @@
                             </span>
                         </a>
                     </li>
-                    <li class="page-item active">
+
+                    @for (var i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @((Model.Filter?.Page ?? 1) == i ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("Index", "Products", new { page = i })">
+                                @i
+                            </a>
+                        </li>
+                    }
+                    
+                    
+                    @* @Html.PagedListPager() *@
+
+                    @*   <li class="page-item active">
                         <a class="page-link" href="#">1</a>
                     </li>
                     <li class="page-item">
@@ -165,7 +177,7 @@
                     </li>
                     <li class="page-item">
                         <a class="page-link" href="#">3</a>
-                    </li>
+                    </li> *@
                     <li class="page-item">
                         <a class="page-link" href="#" aria-label="Next">
                             <span aria-hidden="true">
@@ -384,6 +396,11 @@
     </div>
 </div>
 
+@section Styles
+{
+    <link rel="stylesheet" type="text/css" href="Pages/Styles/ProductsList.css" />
+}
+
 @section Scripts
 {
     <script src="~/lib/URI.js/URI.js"></script>
@@ -392,7 +409,7 @@
 
     <script>
 
-          document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function() {
 
             ProductsFilters.init({
                 sidebarSelector: "#productsFiltersSidebar",

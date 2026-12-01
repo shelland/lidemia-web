@@ -30,6 +30,7 @@ public class ProductCategoryMapper : IProductCategoryMapper
             CreateDate = source.CreateDate,
             Name = manager.GetString(source.NameKey) ?? source.NameKey,
             Description = source.DescriptionKey != null ? manager.GetString(source.DescriptionKey) : source.DescriptionKey,
+            ParentPath = source.ParentPath,
             Parent = source.Parent != null
                 ? new ProductCategoryModel
                 {

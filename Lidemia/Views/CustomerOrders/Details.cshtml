@@ -1,3 +1,4 @@
+@using Lidemia.Core.Enums
 @using Lidemia.Logic.Extensions
 @using Lidemia.Resources.App
 @using Microsoft.Extensions.Localization
@@ -8,8 +9,47 @@
 
 @{
     var title = $"{localizer["CustomerOrdersPageTitle"]} {Model.Number}";
+
     ViewData.SetTitle(title);
     ViewData.SetBigTitle(title);
+
+    var isNewOrder = false;
+    var isProcessingOrder = false;
+    var isDeliveringOrder = false;
+    var isFinishedOrder = false;
+
+    switch (Model.Status)
+    {
+        case OrderStatus.New:
+
+            isNewOrder = true;
+
+            break;
+
+        case OrderStatus.InProgress:
+
+            isNewOrder = true;
+            isProcessingOrder = true;
+
+            break;
+
+        case OrderStatus.Shipping:
+
+            isNewOrder = true;
+            isProcessingOrder = true;
+            isDeliveringOrder = true;
+
+            break;
+
+        case OrderStatus.Finished:
+
+            isNewOrder = true;
+            isProcessingOrder = true;
+            isDeliveringOrder = true;
+            isFinishedOrder = true;
+
+            break;
+    }
 }
 
 <div class="row gx-lg-8 gx-xl-12 gy-6 process-wrapper line">
@@ -22,7 +62,7 @@
     </div>
     <!--/column -->
     <div class="col-md-6 col-lg-3">
-        <span class="icon btn btn-circle btn-lg btn-soft-primary pe-none mb-4">
+        <span class="icon btn btn-circle btn-lg pe-none mb-4 @(isNewOrder && isProcessingOrder ? "btn-primary" : "btn-soft-primary")">
             <span class="number">02</span>
         </span>
         <h4 class="mb-1">@localizer["CustomerOrderStatusProcessing"]</h4>
@@ -30,7 +70,7 @@
     </div>
     <!--/column -->
     <div class="col-md-6 col-lg-3">
-        <span class="icon btn btn-circle btn-lg btn-soft-primary pe-none mb-4">
+        <span class="icon btn btn-circle btn-lg pe-none mb-4 @(isNewOrder && isProcessingOrder && isDeliveringOrder ? "btn-primary" : "btn-soft-primary")">
             <span class="number">03</span>
         </span>
         <h4 class="mb-1">@localizer["CustomerOrderStatusDelivering"]</h4>
@@ -38,7 +78,7 @@
     </div>
     <!--/column -->
     <div class="col-md-6 col-lg-3">
-        <span class="icon btn btn-circle btn-lg btn-soft-primary pe-none mb-4">
+        <span class="icon btn btn-circle btn-lg pe-none mb-4 @(isNewOrder && isProcessingOrder && isDeliveringOrder && isFinishedOrder ? "btn-primary" : "btn-soft-primary")">
             <span class="number">04</span>
         </span>
         <h4 class="mb-1">@localizer["CustomerOrderStatusFinished"]</h4>

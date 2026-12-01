@@ -68,6 +68,8 @@ public partial class LidemiaDbContext : DbContext
     {
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
+        modelBuilder.HasPostgresExtension("ltree");
+
         OnModelCreatingPartial(modelBuilder);
         base.OnModelCreating(modelBuilder);
     }

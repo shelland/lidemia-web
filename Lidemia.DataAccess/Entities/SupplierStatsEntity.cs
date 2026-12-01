@@ -10,11 +10,7 @@ public class SupplierStatsEntity : IDbEntity
 
     public SupplierEntity Supplier { get; set; } = null!;
 
-    public int TotalOrders { get; set; }
-
-    public double AverageRating { get; set; }
-
-    public int TotalProducts { get; set; }
+    public SupplierStatsDbPayload Stats { get; set; } = null!;
 
     public int RowVersion { get; set; }
 
@@ -24,3 +20,10 @@ public class SupplierStatsEntity : IDbEntity
 
     public DateTimeOffset? UpdateDate { get; set; }
 }
+
+public record SupplierStatsDbPayload
+(
+    int TotalOrders,
+    double AverageRating,
+    int TotalProducts
+);

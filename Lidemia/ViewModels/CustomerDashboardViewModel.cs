@@ -6,5 +6,6 @@ namespace Lidemia.ViewModels;
 
 public record CustomerDashboardViewModel
 (
-    IEnumerable<ProductModel> ViewedProducts
+    IEnumerable<ProductModel> ViewedProducts,
+    IEnumerable<OrderModel> ActiveOrders
 );

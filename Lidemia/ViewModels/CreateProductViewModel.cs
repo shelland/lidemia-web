@@ -7,5 +7,6 @@ namespace Lidemia.ViewModels;
 public record CreateProductViewModel
 (
     ProductModel? Product,
-    IEnumerable<PhotoModel> Photos
+    IEnumerable<PhotoModel> Photos,
+    IEnumerable<ProductCategoryModel> Categories
 );

@@ -1,8 +1,9 @@
 ﻿// Created on 01/09/2026 15:46 by Laserson
 
 using FluentResults;
+using Lidemia.Core.Enums;
 using Lidemia.Core.Extensions;
-using Lidemia.Core.Models.Misc;
+using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Misc.Meta;
 using Lidemia.Core.Models.Service;
 using Lidemia.DataAccess.Context;
@@ -36,15 +37,22 @@ public class OrderRepository : IOrderRepository
         throw new NotImplementedException();
     }
 
-    public Task<IPagedList<OrderEntity>> GetCustomerOrders(long customerId, PagingInfoModel pagingInfo, CancellationToken cancellationToken)
+    public Task<IPagedList<OrderEntity>> GetCustomerOrders(long customerId, CustomerOrdersFilterModel filter, CancellationToken cancellationToken)
     {
-        return this.context.Orders
+        var query = this.context.Orders
             .AsActive()
             .Include(x => x.Customer)
             .ThenInclude(x => x.User)
-            .Where(x => x.CustomerId == customerId)
+            .Where(x => x.CustomerId == customerId);
+
+        if (filter.Status != null)
+        {
+            query = query.Where(x => x.Status == filter.Status);
+        }
+
+        return query
             .OrderByDescending(x => x.Id)
-            .ToPagedListEx(pagingInfo, cancellationToken);
+            .ToPagedListEx(filter, cancellationToken);
     }
 
     public async Task<Result<long>> Create(long customerId, string number, CreateOrderModel model, CancellationToken cancellationToken)
@@ -57,6 +65,7 @@ public class OrderRepository : IOrderRepository
             Metadata = OrderMetadata.Default,
             TotalSum = model.TotalSum,
             TotalSumDiscount = model.TotalSumDiscount,
+            Status = OrderStatus.New,
             Items = model.Items.Select(item => new OrderItemEntity
             {
                 ProductId = item.ProductId,
@@ -108,5 +117,10 @@ public class OrderRepository : IOrderRepository
 
         order.Items = items;
         return order;
+    }
+
+    public Task<Result> SetOrderStatus(long orderId, OrderStatus status, CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
     }
 }

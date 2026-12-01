@@ -4,6 +4,7 @@ using Lidemia.DataAccess.Entities;
 using Lidemia.DataAccess.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using System.Reflection.Emit;
 
 namespace Lidemia.DataAccess.EntityConfigurations;
 

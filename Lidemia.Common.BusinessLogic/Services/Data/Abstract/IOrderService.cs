@@ -2,6 +2,7 @@
 
 using FluentResults;
 using Lidemia.Core.Models.Domain;
+using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Misc;
 using Lidemia.Core.Models.Service;
 
@@ -11,7 +12,7 @@ public interface IOrderService
 {
     Task<Result<long>> Create(long customerId, CreateOrderModel model, CancellationToken cancellationToken);
 
-    Task<BasePagedListModel<OrderModel>> GetCustomerOrders(PagingInfoModel pagingInfo, long customerId, CancellationToken cancellationToken);
+    Task<BasePagedListModel<OrderModel>> GetCustomerOrders(CustomerOrdersFilterModel pagingInfo, long customerId, CancellationToken cancellationToken);
 
     Task<OrderModel?> GetUserProductLastOrder(long customerId, long productId, CancellationToken cancellationToken);
 

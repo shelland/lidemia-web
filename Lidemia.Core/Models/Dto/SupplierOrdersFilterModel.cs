@@ -8,4 +8,8 @@ namespace Lidemia.Core.Models.Dto;
 public class SupplierOrdersFilterModel : PagingInfoModel
 {
     public OrderStatus? Status { get; set; }
+
+    public DateTimeOffset? StartDate { get; set; }
+
+    public DateTimeOffset? EndDate { get; set; }
 }

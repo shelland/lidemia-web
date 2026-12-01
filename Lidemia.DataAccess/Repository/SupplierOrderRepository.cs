@@ -2,6 +2,7 @@
 
 using FluentResults;
 using Lidemia.Core.Enums;
+using Lidemia.Core.Errors;
 using Lidemia.Core.Extensions;
 using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Misc;
@@ -73,6 +74,17 @@ public class SupplierOrderRepository : ISupplierOrderRepository
             .Where(x => x.SupplierId == supplierId);
 
         orders = filter.Status != null ? orders.Where(x => x.Status == filter.Status) : orders.Where(x => x.Status != OrderStatus.Finished);
+
+        if (filter.StartDate != null)
+        {
+            orders = orders.Where(x => x.CreateDate >= filter.StartDate);
+        }
+
+        if (filter.EndDate != null)
+        {
+            orders = orders.Where(x => x.CreateDate < filter.EndDate);
+        }
+
         orders = orders.OrderByDescending(x => x.Id);
 
         return await orders.ToPagedListEx(filter, cancellationToken);
@@ -83,7 +95,6 @@ public class SupplierOrderRepository : ISupplierOrderRepository
         return this.context.SupplierOrders.AsActive()
             .Include(x => x.Order)
             .ThenInclude(x => x.Customer)
-            .ThenInclude(x => x.User)
             .FirstOrDefaultAsync(x => x.Id == id && x.SupplierId == supplierId, cancellationToken: cancellationToken);
     }
 
@@ -93,7 +104,6 @@ public class SupplierOrderRepository : ISupplierOrderRepository
         return await this.context.SupplierOrders.AsActive()
             .Include(x => x.Order)
             .ThenInclude(x => x.Customer)
-            .ThenInclude(x => x.User)
             .Where(x => x.SupplierId == supplierId
                         && x.Order.CustomerId == customerId
                         && x.Status != OrderStatus.Finished
@@ -109,9 +119,76 @@ public class SupplierOrderRepository : ISupplierOrderRepository
         return this.context.SupplierOrders.AsActive()
             .Include(x => x.Order)
             .ThenInclude(x => x.Customer)
-            .ThenInclude(x => x.User)
             .FirstOrDefaultAsync(x => x.OrderId == orderId
                                       && x.Order.CustomerId == customerId
                                       && x.SupplierId == supplierId, cancellationToken);
+    }
+
+    public async Task<IDictionary<long, int>> GetSuppliersOrdersStats(CancellationToken cancellationToken)
+    {
+        return await this.context.SupplierOrders
+            .AsActive()
+            .Where(x => x.Status == OrderStatus.Finished)
+            .GroupBy(x => x.SupplierId)
+            .ToDictionaryAsync(x => x.Key, x => x.Count(), cancellationToken: cancellationToken);
+    }
+
+    public async Task<Result> SetOrderStatus(long orderId, long supplierId, OrderStatus status, CancellationToken cancellationToken)
+    {
+        var strategy = this.context.Database.CreateExecutionStrategy();
+
+        var transactionResult = await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await this.context.Database.BeginTransactionAsync(cancellationToken);
+
+            var supplierOrder = await this.context.SupplierOrders.AsActive().FirstOrDefaultAsync(x => x.Id == orderId, cancellationToken: cancellationToken);
+
+            if (supplierOrder?.SupplierId != supplierId)
+            {
+                return Result.Fail(CommonErrors.UnauthorizedError);
+            }
+
+            var affectedRows = await this.context.SupplierOrders
+                .AsActive()
+                .ExecuteUpdateAsync(x => x.SetProperty(e => e.Status, status), cancellationToken: cancellationToken);
+
+            if (affectedRows == 0)
+            {
+                return Result.Fail(CommonErrors.NotFoundError);
+            }
+
+            var otherItems = await this.context.SupplierOrders
+                .Where(x => x.OrderId == supplierOrder.OrderId)
+                .Select(x => x.Status)
+                .ToHashSetAsync(cancellationToken: cancellationToken);
+
+            var newOrderStatus = OrderStatus.New;
+
+            if (otherItems.Count == 1)
+            {
+                newOrderStatus = otherItems.First();
+            }
+            else
+            {
+                if (otherItems.Contains(OrderStatus.InProgress))
+                {
+                    newOrderStatus = OrderStatus.InProgress;
+                }
+                else if (otherItems.Contains(OrderStatus.Shipping))
+                {
+                    newOrderStatus = OrderStatus.Shipping;
+                }
+            }
+
+            await this.context.Orders.Where(x => x.Id == supplierOrder.OrderId)
+                .ExecuteUpdateAsync(x => x.SetProperty(e => e.Status, newOrderStatus), cancellationToken: cancellationToken);
+
+            await transaction.CommitAsync(cancellationToken);
+
+            return Result.Ok();
+        });
+
+
+        return transactionResult;
     }
 }

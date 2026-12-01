@@ -19,7 +19,7 @@
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
   </Folder>
-  <Project Path="Lidemia.AppHost/Lidemia.AppHost.csproj" />
+  <Project Path="Lidemia.AppHost/Lidemia.AppHost.csproj" Id="3851f072-25b1-4e70-a17b-744938d3ba6c" />
   <Project Path="Lidemia.ServiceDefaults/Lidemia.ServiceDefaults.csproj" />
   <Project Path="Lidemia/Lidemia.csproj" />
 </Solution>
