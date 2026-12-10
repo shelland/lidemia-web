@@ -1,7 +1,7 @@
 ﻿// Created on 01/09/2026 13:30 by Laserson
 
+using Lidemia.DataAccess.Common.Extensions;
 using Lidemia.DataAccess.Entities;
-using Lidemia.DataAccess.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -25,6 +25,7 @@ public class ProductEntityConfiguration : IEntityTypeConfiguration<ProductEntity
         builder.Property(x => x.Metadata).AsJsonb();
         builder.Property(x => x.Specification).AsJsonb();
         builder.Property(x => x.Slug).HasMaxLength(250);
+        builder.Property(x => x.DeliveryTypes).AsJsonb();
 
         builder.HasOne(x => x.ReviewStats)
             .WithOne(x => x.Product)

@@ -38,7 +38,7 @@ public class SupplierOrdersController : BaseController
             return NotFoundView;
         }
 
-        var products = await this.productService.GetProducts(order.Items.Items.Select(x => x.ProductId), cancellationToken);
+        var products = await this.productService.GetProducts(order.Items.Items.Select(x => x.ProductId), null, cancellationToken);
         var viewModel = new SupplierOrderDetailsViewModel(
             Order: order,
             Products: products

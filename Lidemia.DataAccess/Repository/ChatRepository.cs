@@ -2,9 +2,9 @@
 
 using System.Linq.Expressions;
 using Lidemia.Core.Enums;
+using Lidemia.DataAccess.Common.Extensions;
 using Lidemia.DataAccess.Context;
 using Lidemia.DataAccess.Entities;
-using Lidemia.DataAccess.Extensions;
 using Lidemia.DataAccess.Repository.Abstract;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

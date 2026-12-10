@@ -1,8 +1,8 @@
 ﻿// Created on 20/10/2026 19:20 by Laserson
 
+using Lidemia.DataAccess.Common.Extensions;
 using Lidemia.DataAccess.Context;
 using Lidemia.DataAccess.Entities;
-using Lidemia.DataAccess.Extensions;
 using Lidemia.DataAccess.Repository.Abstract;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

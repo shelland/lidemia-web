@@ -1,9 +1,9 @@
 ﻿// Created on 03/09/2026 18:57 by Laserson
 
+using Lidemia.DataAccess.Common.Extensions;
 using Lidemia.DataAccess.Context;
 using Lidemia.DataAccess.Entities;
 using Lidemia.DataAccess.Entities.Misc;
-using Lidemia.DataAccess.Extensions;
 using Lidemia.DataAccess.Repository.Abstract;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -56,16 +56,6 @@ public class ShoppingCartRepository : IShoppingCartRepository
         else
         {
             var currentItems = cart.Items.ToDictionary(x => x.ProductId, x => x.Qty);
-
-            //if (currentItems.TryGetValue(productId, out var existingItem))
-            //{
-            //    currentItems[productId] = qty;
-            //}
-            //else
-            //{
-            //    currentItems[productId] = qty;
-            //}
-
             currentItems[productId] = qty;
 
             var newDbItems = currentItems.Select(x => new ShoppingCartItemDbModel(ProductId: x.Key, Qty: x.Value));
@@ -82,5 +72,13 @@ public class ShoppingCartRepository : IShoppingCartRepository
     {
         var items = await this.context.ShoppingCarts.AsActive().FirstOrDefaultAsync(x => x.CustomerId == customerId, cancellationToken: cancellationToken);
         return items?.Items.ToDictionary(x => x.ProductId, x => x.Qty);
+    }
+
+    public Task ClearCart(long customerId, CancellationToken cancellationToken)
+    {
+        return this.context.ShoppingCarts
+            .Where(x => x.CustomerId == customerId)
+            .ExecuteUpdateAsync(x => x.SetProperty(e => e.Items, []).SetProperty(e => e.UpdateDate, DateTimeOffset.UtcNow),
+                cancellationToken: cancellationToken);
     }
 }

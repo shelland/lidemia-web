@@ -99,7 +99,7 @@ public class CreateOrderService : ICreateOrderService
 
             var groupedAddresses = model.Items.ToDictionary(x => x.SupplierId, x => (x.SupplierAddressId, x.PromoCode));
 
-            var products = (await this.productService.GetProducts(quantities.Keys, cancellationToken)).ToList();
+            var products = (await this.productService.GetProducts(quantities.Keys, null, cancellationToken)).ToList();
             var productsDict = products.ToDictionary(x => x.Id, x => (x.Price, DiscountPrice: x.HasCurrentDiscount ? x.DiscountPrice : null));
 
             var totalSum = quantities.Keys.Sum(x => productsDict[x].Price.NotNull().Value * quantities[x]);

@@ -1,3 +1,4 @@
+@using Lidemia.Core.Enums
 @using Lidemia.Core.Extensions
 @using Lidemia.Logic.Extensions
 @using Lidemia.Resources.App
@@ -17,10 +18,10 @@
 
         @foreach (var item in Model.Items)
         {
-            <div class="col-lg-12 mt-2">
+            <div class="col-lg-12 mt-2 @(item.Product.AvailabilityType == ProductAvailabilityType.OutOfStock ? "out-of-stock-item" : "")">
                 <div class="row">
                     <div class="col-md-4">
-                        <a href="@Url.Action("Details", "Products", new { id = item.Product.Id })" target="_blank">@item.Product.Title</a>
+                        <a href="@Url.Action("Details", "Products", new { id = item.Product.Id })" target="_blank">@item.Product.Title</a> @(item.Product.AvailabilityType == ProductAvailabilityType.OutOfStock ? Html.Raw("<i class=\"uil uil-exclamation-triangle out-of-stock-warn\" title=\"OUT_OF_STOCK\"></i>") : "")
                     </div>
                     <div class="col-md-4">
 
@@ -44,7 +45,7 @@
 
                     </div>
                     <div class="col-md-4">
-                        <input type="number" class="form-control item-quantity" value="@item.Qty" data-product="@item.Product.Id" max="@item.Product.MaxQuantity"/>
+                        <input type="number" class="form-control item-quantity" value="@item.Qty" data-product="@item.Product.Id" max="@item.Product.MaxQuantity" @(item.Product.AvailabilityType == ProductAvailabilityType.OutOfStock ? "disabled" : "") />
                     </div>
                 </div>
             </div>
@@ -90,17 +91,22 @@ else
     <h1>@localizer["ShoppingCartEmpty"]</h1>
 }
 
+@section Styles
+{
+    <link rel="stylesheet" href="~/Pages/Styles/ShoppingCart.css" />
+}
+
 @section Scripts
 {
     <script src="~/Pages/Scripts/ShoppingCart.js"></script>
 
     <script>
 
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
             ShoppingCart.init({
                 urls: {
                     addToCartUrl: '@Url.Action("Post", "CustomerShoppingCart")'
-                    
+                },
                 values: {
 
                 }
@@ -108,5 +114,37 @@ else
         });
 
     </script>
-    }
+}
 
+<div class="modal fade" tabindex="-1" id="outOfStockModal">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content text-center">
+            <div class="modal-body">
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="row">
+                    <div class="col-md-10 offset-md-1">
+                        
+                    </div>
+                    <!-- /column -->
+                </div>
+                <!-- /.row -->
+                <h3>@localizer["ShoppingCartOutOfStockTitle"]</h3>
+                <p class="mt-6">Nullam quis risus eget urna mollis ornare vel eu leo. Donec ullamcorper nulla non metus auctor fringilla.</p>
+                <div class="newsletter-wrapper">
+                    <div class="row">
+                        <div class="col-md-10 offset-md-1">
+
+                        </div>
+                        <!-- /.newsletter-wrapper -->
+                    </div>
+                    <!-- /column -->
+                </div>
+                <!-- /.row -->
+            </div>
+            <!--/.modal-body -->
+        </div>
+        <!--/.modal-content -->
+    </div>
+    <!--/.modal-dialog -->
+</div>
+<!--/.modal -->

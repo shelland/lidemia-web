@@ -89,46 +89,21 @@
 
 @foreach (var gr in Model.Items.GroupBy(x => x.Product.Supplier.Name))
 {
-    <h3 class="display-3 mt-3">@gr.Key</h3>
-    <hr class="hr-gradient"/>
-    @foreach (var subGr in gr)
+    @if (gr.Any())
     {
-        <div class="card col-lg-2">
-            <a target="_blank" href="@Url.Action("Details", "Products", new { id = subGr.Product.Id })">
-                <img class="card-img-top" src="@subGr.Product.PrimaryPhoto.OriginalFilePath" alt=""/>
-            </a>
-            <div class="card-body">
-                @subGr.Product.Title
+        <h3 class="display-3 mt-3">@gr.Key</h3>
+        <hr class="hr-gradient" />
+
+        @foreach (var subGr in gr)
+        {
+            <div class="card col-lg-2">
+                <a target="_blank" href="@Url.Action("Details", "Products", new { id = subGr.Product.Id })">
+                    <img class="card-img-top" src="@subGr.Product.PrimaryPhoto.OriginalFilePath" alt="" />
+                </a>
+                <div class="card-body">
+                    @subGr.Product.Title
+                </div>
             </div>
-            <!--/.card-body -->
-        </div>
-        <!--/.card -->
+        }
     }
 }
-
-@* <table class="table">
-
-    <thead>
-        <tr>
-            <th>@localizer["CustomerOrdersItemName"]</th>
-            <th>@localizer["CustomerOrdersItemPrice"]</th>
-        </tr>
-    </thead>
-
-    <tbody>
-
-        @foreach (var item in Model.Items)
-        {
-            <tr>
-                <td>
-                    <a href="@Url.Action("Details", "Products", new { id = item.Product.Id, slug = item.Product.Slug })">@item.Product.Title</a>
-                </td>
-                <td>
-                    @(item.PricePerItemDiscount ?? item.PricePerItem)
-                </td>
-            </tr>
-        }
-        
-    </tbody>
-
-</table> *@

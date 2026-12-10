@@ -2,6 +2,7 @@
 
 using Lidemia.Common.BusinessLogic.Services.Data.Abstract;
 using Lidemia.Core.Attributes;
+using Lidemia.Core.Enums;
 using Lidemia.Core.Extensions;
 using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Service;
@@ -15,12 +16,10 @@ namespace Lidemia.Controllers.Customer;
 public class CustomerShoppingCartController : BaseController
 {
     private readonly IShoppingCartService shoppingCartService;
-    private readonly IProductService productService;
 
-    public CustomerShoppingCartController(IShoppingCartService shoppingCartService, IProductService productService)
+    public CustomerShoppingCartController(IShoppingCartService shoppingCartService)
     {
         this.shoppingCartService = shoppingCartService;
-        this.productService = productService;
     }
 
     [HttpGet]
@@ -31,6 +30,11 @@ public class CustomerShoppingCartController : BaseController
 
         foreach (var product in items ?? [])
         {
+            if (product.Product.AvailabilityType == ProductAvailabilityType.OutOfStock)
+            {
+                continue;
+            }
+
             if (product.Product.HasCurrentDiscount)
             {
                 totalDiscountSum += (product.Product.DiscountPrice?.Value ?? 0) * product.Qty;
@@ -56,7 +60,7 @@ public class CustomerShoppingCartController : BaseController
     [HttpPost]
     public async Task<ResultInfo> Post([FromBody] AddToCartRequestModel request, CancellationToken cancellationToken)
     {
-        await this.shoppingCartService.AddProduct(RequireEntityId, request.ProductId, request.Qty, cancellationToken);
+        await this.shoppingCartService.AddProduct(RequireEntityId, request.ProductId, request.Qty.ToSafeQuantity(), cancellationToken);
         return ResultInfo.Ok;
     }
 

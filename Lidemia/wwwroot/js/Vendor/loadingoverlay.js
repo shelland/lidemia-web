@@ -1,19 +1,3 @@
-/***************************************************************************************************
-LoadingOverlay - a flexible loading overlay, rewritten in plain JavaScript (no jQuery)
-    Based on   : jquery-loading-overlay 2.1.7 by Gaspare Sganga (MIT)
-    License    : MIT
-    Usage      :
-        var overlay = new LoadingOverlay(elementOrSelector, options);
-        overlay.show();
-        overlay.hide();
-
-        LoadingOverlay.show({ text: "Loading..." });    // whole page
-        LoadingOverlay.progress(50);
-        LoadingOverlay.hide();
-
-        LoadingOverlay.get(element).destroy();
-        LoadingOverlay.setup({ background: "rgba(0, 0, 0, 0.4)" });   // new defaults
-***************************************************************************************************/
 (function (global) {
     "use strict";
 

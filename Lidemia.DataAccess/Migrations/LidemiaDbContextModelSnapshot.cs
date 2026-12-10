@@ -21,7 +21,7 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201083340_m13";
+    public override string LastMigrationId => "20261209105351_m18";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -710,7 +710,7 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bigint")
                     .HasColumnName("id");
 
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<string>("Code")
                     .IsRequired()
@@ -719,8 +719,10 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("code");
 
                 b.Property<DateTimeOffset>("CreateDate")
+                    .ValueGeneratedOnAdd()
                     .HasColumnType("timestamp with time zone")
-                    .HasColumnName("create_date");
+                    .HasColumnName("create_date")
+                    .HasDefaultValueSql("now()");
 
                 b.Property<int>("EntityType")
                     .HasColumnType("integer")
@@ -731,7 +733,9 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("is_active");
 
                 b.Property<int>("RowVersion")
+                    .ValueGeneratedOnAdd()
                     .HasColumnType("integer")
+                    .HasDefaultValue(1)
                     .HasColumnName("row_version");
 
                 b.Property<DateTimeOffset?>("UpdateDate")
@@ -748,6 +752,9 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Code")
                     .IsUnique()
                     .HasDatabaseName("ix_password_resets_code");
+
+                b.HasIndex("IsActive")
+                    .HasDatabaseName("ix_password_resets_is_active");
 
                 b.HasIndex("UserId")
                     .HasDatabaseName("ix_password_resets_user_id");
@@ -913,8 +920,9 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("create_date")
                     .HasDefaultValueSql("now()");
 
-                b.PrimitiveCollection<int[]>("DeliveryTypes")
-                    .HasColumnType("integer[]")
+                b.Property<ProductDeliveryDbModel>("DeliveryTypes")
+                    .IsRequired()
+                    .HasColumnType("jsonb")
                     .HasColumnName("delivery_types");
 
                 b.Property<string>("Description")
@@ -974,7 +982,7 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bigint")
                     .HasColumnName("parent_id");
 
-                b.Property<decimal>("Price")
+                b.Property<decimal?>("Price")
                     .HasColumnType("numeric")
                     .HasColumnName("price");
 
@@ -1018,10 +1026,6 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("jsonb")
                     .HasColumnName("specification");
-
-                b.PrimitiveCollection<long[]>("SupplierAddresses")
-                    .HasColumnType("bigint[]")
-                    .HasColumnName("supplier_addresses");
 
                 b.Property<long>("SupplierId")
                     .HasColumnType("bigint")
@@ -1364,6 +1368,10 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id")
                     .HasName("pk_promo_codes");
 
+                b.HasIndex("Code")
+                    .IsUnique()
+                    .HasDatabaseName("ix_promo_codes_code");
+
                 b.HasIndex("IsActive")
                     .HasDatabaseName("ix_promo_codes_is_active");
 
@@ -1532,6 +1540,69 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_supplier_addresses_supplier_id_is_active");
 
                 b.ToTable("supplier_addresses");
+            });
+
+        modelBuilder.Entity("Lidemia.DataAccess.Entities.SupplierBlogEntity", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
+
+                b.Property<string>("Content")
+                    .HasColumnType("text")
+                    .HasColumnName("content");
+
+                b.Property<string>("CoverUrl")
+                    .HasMaxLength(250)
+                    .HasColumnType("character varying(250)")
+                    .HasColumnName("cover_url");
+
+                b.Property<DateTimeOffset>("CreateDate")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("create_date")
+                    .HasDefaultValueSql("now()");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_active");
+
+                b.Property<int>("RowVersion")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(1)
+                    .HasColumnName("row_version");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer")
+                    .HasColumnName("status");
+
+                b.Property<long>("SupplierId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("supplier_id");
+
+                b.Property<string>("Title")
+                    .HasMaxLength(250)
+                    .HasColumnType("character varying(250)")
+                    .HasColumnName("title");
+
+                b.Property<DateTimeOffset?>("UpdateDate")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("update_date");
+
+                b.HasKey("Id")
+                    .HasName("pk_supplier_blogs");
+
+                b.HasIndex("IsActive")
+                    .HasDatabaseName("ix_supplier_blogs_is_active");
+
+                b.HasIndex("SupplierId", "IsActive")
+                    .HasDatabaseName("ix_supplier_blogs_supplier_id_is_active");
+
+                b.ToTable("supplier_blogs");
             });
 
         modelBuilder.Entity("Lidemia.DataAccess.Entities.SupplierEntity", b =>
@@ -1917,11 +1988,12 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("IsActive")
                     .HasDatabaseName("ix_wish_list_items_is_active");
 
-                b.HasIndex("ProductId")
-                    .HasDatabaseName("ix_wish_list_items_product_id");
-
                 b.HasIndex("CustomerId", "IsActive")
                     .HasDatabaseName("ix_wish_list_items_customer_id_is_active");
+
+                b.HasIndex("ProductId", "CustomerId")
+                    .IsUnique()
+                    .HasDatabaseName("ix_wish_list_items_product_id_customer_id");
 
                 b.ToTable("wish_list_items");
             });
@@ -2255,6 +2327,18 @@ partial class LidemiaDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_supplier_addresses_suppliers_supplier_id");
 
                 b.Navigation("Address");
+
+                b.Navigation("Supplier");
+            });
+
+        modelBuilder.Entity("Lidemia.DataAccess.Entities.SupplierBlogEntity", b =>
+            {
+                b.HasOne("Lidemia.DataAccess.Entities.SupplierEntity", "Supplier")
+                    .WithMany()
+                    .HasForeignKey("SupplierId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_supplier_blogs_suppliers_supplier_id");
 
                 b.Navigation("Supplier");
             });

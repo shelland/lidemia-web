@@ -1,10 +1,12 @@
 ﻿// Created on 03/09/2026 18:57 by Laserson
 
+using FluentResults;
+using Lidemia.Core.Errors;
 using Lidemia.Core.Extensions;
 using Lidemia.Core.Models.Dto;
+using Lidemia.DataAccess.Common.Extensions;
 using Lidemia.DataAccess.Context;
 using Lidemia.DataAccess.Entities;
-using Lidemia.DataAccess.Extensions;
 using Lidemia.DataAccess.Repository.Abstract;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,7 +37,9 @@ public class WishListItemRepository : IWishListItemRepository
 
     public Task<int> CountUserLists(long customerId, CancellationToken cancellationToken)
     {
-        return this.context.WishListItems.AsActive().CountAsync(x => x.CustomerId == customerId, cancellationToken: cancellationToken);
+        return this.context.WishListItems
+            .AsActive()
+            .CountAsync(x => x.CustomerId == customerId, cancellationToken: cancellationToken);
     }
 
     public async Task AddItem(long customerId, long productId, CancellationToken cancellationToken)
@@ -68,5 +72,16 @@ public class WishListItemRepository : IWishListItemRepository
             .Include(x => x.Product)
             .OrderByDescending(x => x.Id)
             .ToPagedListEx(filter, cancellationToken);
+    }
+
+    public async Task<Result> RemoveItem(long productId, long customerId, CancellationToken cancellationToken)
+    {
+        var affectedRows = await this.context
+            .WishListItems
+            .AsActive()
+            .Where(x => x.ProductId == productId && x.CustomerId == customerId)
+            .ExecuteUpdateAsync(x => x.SetProperty(e => e.IsActive, false), cancellationToken: cancellationToken);
+
+        return Result.OkIf(affectedRows > 0, CommonErrors.NotFoundError);
     }
 }

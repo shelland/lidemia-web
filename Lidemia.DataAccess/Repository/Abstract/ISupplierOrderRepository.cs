@@ -4,8 +4,8 @@ using FluentResults;
 using Lidemia.Core.Enums;
 using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Misc;
+using Lidemia.DataAccess.Common.Abstract;
 using Lidemia.DataAccess.Entities;
-using Lidemia.DataAccess.Repository.Abstract.Base;
 using X.PagedList;
 
 namespace Lidemia.DataAccess.Repository.Abstract;

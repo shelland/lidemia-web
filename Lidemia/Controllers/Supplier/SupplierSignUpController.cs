@@ -30,6 +30,12 @@ public class SupplierSignUpController : BaseController
     }
 
     [HttpGet]
+    public IActionResult Welcome()
+    {
+        return View();
+    }
+
+    [HttpGet]
     public IActionResult Index()
     {
         return View();

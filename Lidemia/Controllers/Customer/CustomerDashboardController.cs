@@ -25,7 +25,7 @@ public class CustomerDashboardController : BaseController
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         var viewedProductsCache = await this.redisService.GetCustomerViewedProducts(RequireEntityId, cancellationToken);
-        var viewedProducts = viewedProductsCache != null ? await this.productService.GetProducts(viewedProductsCache.Items.Keys, cancellationToken) : [];
+        var viewedProducts = viewedProductsCache != null ? await this.productService.GetProducts(viewedProductsCache.Items.Keys, null, cancellationToken) : [];
 
         var viewModel = new CustomerDashboardViewModel(ViewedProducts: viewedProducts, ActiveOrders: []);
         return View(viewModel);

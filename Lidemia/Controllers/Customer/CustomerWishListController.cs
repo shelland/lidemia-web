@@ -32,4 +32,11 @@ public class CustomerWishListController : BaseController
         await this.wishListService.AddToWishList(RequireEntityId, request, cancellationToken);
         return ResultInfo.Ok;
     }
+
+    [HttpPost("Delete")]
+    public async Task<ResultInfo> Delete([FromBody] RemoveFromWishListRequestDto request, CancellationToken cancellationToken)
+    {
+        await this.wishListService.RemoveItem(request.ProductId, RequireEntityId, cancellationToken);
+        return ResultInfo.Ok;
+    }
 }

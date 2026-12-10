@@ -26,6 +26,13 @@
             }
 
             
+        },
+
+        getResourceMessage: function (key) {
+
+            const message = ClientResources[key];
+            return message ? message : key;
+
         }
 
     }

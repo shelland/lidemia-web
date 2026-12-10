@@ -6,12 +6,12 @@ namespace Lidemia.Logic.Extensions;
 
 public static class ViewDataExtensions
 {
-    public static void SetTitle(this ViewDataDictionary viewData, string title)
+    public static void SetTitle(this ViewDataDictionary viewData, string? title)
     {
         viewData["Title"] = title;
     }
 
-    public static void SetBigTitle(this ViewDataDictionary viewData, string title, string? subItem = null)
+    public static void SetBigTitle(this ViewDataDictionary viewData, string? title, string? subItem = null)
     {
         viewData["LargeTitle"] = title;
         viewData["LargeTitleSubitem"] = subItem;

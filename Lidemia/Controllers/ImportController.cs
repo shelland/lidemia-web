@@ -14,11 +14,10 @@ public class ImportController : Controller
     [HttpPost("Cities")]
     public async Task Cities([FromServices] LidemiaDbContext context, [FromForm] IFormFile file)
     {
-        // var file = Request.Form.Files.FirstOrDefault()!;
         await using var fileStream = file.OpenReadStream();
         using var streamReader = new StreamReader(fileStream);
 
-        await using var csvReader = CsvReader.Create(streamReader); // new CsvReader(streamReader, CultureInfo.InvariantCulture);
+        await using var csvReader = CsvReader.Create(streamReader);
 
         var records = csvReader.GetRecords<Town>().ToList();
 
@@ -32,12 +31,12 @@ public class ImportController : Controller
 
         var regions = records.GroupBy(x => x.RegionName);
 
-        foreach (var gr in regions)
+        foreach (var regionGroup in regions)
         {
             var region = new RegionEntity
             {
-                Name = gr.Key,
-                Area = gr.First().District,
+                Name = regionGroup.Key,
+                Area = regionGroup.First().District,
                 CountryId = country.Id
             };
 

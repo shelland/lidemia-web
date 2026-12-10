@@ -1,7 +1,7 @@
 ﻿// Created on 16/09/2026 18:37 by Laserson
 
 using Lidemia.Core.Models.Base;
-using Lidemia.DataAccess.Abstract;
+using Lidemia.DataAccess.Common.Abstract;
 
 namespace Lidemia.DataAccess.Entities;
 

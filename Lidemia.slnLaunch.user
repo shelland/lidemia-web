@@ -26,6 +26,11 @@
         "Path": "Lidemia.Storage\\Lidemia.Storage.csproj",
         "Action": "Start",
         "DebugTarget": "http"
+      },
+      {
+        "Path": "Lidemia.AnalyticsEtlWorker\\Lidemia.AnalyticsEtlWorker.csproj",
+        "Action": "Start",
+        "DebugTarget": "Lidemia.AnalyticsEtlWorker"
       }
     ]
   }

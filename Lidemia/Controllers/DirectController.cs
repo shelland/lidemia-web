@@ -261,7 +261,7 @@ public class DirectController : BaseController
             return new Dictionary<long, ChatProductDto>();
         }
 
-        var products = await this.productService.GetProducts(productIds, cancellationToken);
+        var products = await this.productService.GetProducts(productIds, null, cancellationToken);
 
         return products.ToDictionary(x => x.Id, this.CreateProductDto);
     }

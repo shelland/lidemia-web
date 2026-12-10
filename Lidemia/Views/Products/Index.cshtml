@@ -1,4 +1,5 @@
-﻿@using Lidemia.Core.Extensions
+﻿@using Lidemia.Core.Enums
+@using Lidemia.Core.Extensions
 @using Lidemia.Logic.Extensions
 @using Lidemia.Resources.App
 @using Microsoft.Extensions.Localization
@@ -323,26 +324,18 @@
         </div>
         <!-- /.widget -->
         <div class="widget">
-            <h4 class="widget-title mb-3">Size</h4>
+            <h4 class="widget-title mb-3">@localizer["ProductsListFilterAvailability"]</h4>
             <div class="form-check mb-1">
-                <input class="form-check-input" type="checkbox" id="xs" checked>
-                <label class="form-check-label" for="xs">XS <span class="fs-sm text-muted ms-1">(23)</span></label>
+                <input class="form-check-input search-filter" type="checkbox" id="productAvailabilityFilterInStock" value="@((int)ProductAvailabilityType.InStock)" @(Model.Filter?.Availability?.Contains(ProductAvailabilityType.InStock) == true ? "checked" : "")>
+                <label class="form-check-label" for="productAvailabilityFilterInStock">@localizer["ProductsListFilterInStock"] @* <span class="fs-sm text-muted ms-1">(65)</span> *@</label>
             </div>
             <div class="form-check mb-1">
-                <input class="form-check-input" type="checkbox" id="s">
-                <label class="form-check-label" for="s">S <span class="fs-sm text-muted ms-1">(253)</span></label>
+                <input class="form-check-input search-filter" type="checkbox" id="productAvailabilityFilterPreOrder" value="@((int)ProductAvailabilityType.PreOrder)" @(Model.Filter?.Availability?.Contains(ProductAvailabilityType.PreOrder) == true ? "checked" : "")>
+                <label class="form-check-label" for="productAvailabilityFilterPreOrder">@localizer["ProductsListFilterPreOrder"] @* <span class="fs-sm text-muted ms-1">(156)</span> *@</label>
             </div>
             <div class="form-check mb-1">
-                <input class="form-check-input" type="checkbox" id="m">
-                <label class="form-check-label" for="m">M <span class="fs-sm text-muted ms-1">(65)</span></label>
-            </div>
-            <div class="form-check mb-1">
-                <input class="form-check-input" type="checkbox" id="l">
-                <label class="form-check-label" for="l">L <span class="fs-sm text-muted ms-1">(156)</span></label>
-            </div>
-            <div class="form-check mb-1">
-                <input class="form-check-input" type="checkbox" id="xl">
-                <label class="form-check-label" for="xl">XL <span class="fs-sm text-muted ms-1">(74)</span></label>
+                <input class="form-check-input search-filter" type="checkbox" id="productAvailabilityFilterOutOfStock" value="@((int)ProductAvailabilityType.OutOfStock)" @(Model.Filter?.Availability?.Contains(ProductAvailabilityType.OutOfStock) == true ? "checked" : "")>
+                <label class="form-check-label" for="productAvailabilityFilterOutOfStock">@localizer["ProductsListFilterOutOfStock"] @* <span class="fs-sm text-muted ms-1">(74)</span> *@</label>
             </div>
         </div>
         <!-- /.widget -->
@@ -409,7 +402,7 @@
 
     <script>
 
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
 
             ProductsFilters.init({
                 sidebarSelector: "#productsFiltersSidebar",

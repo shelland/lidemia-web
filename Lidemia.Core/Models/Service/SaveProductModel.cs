@@ -1,6 +1,7 @@
 ﻿// Created on 14/09/2026 20:35 by Laserson
 
 using Lidemia.Core.Enums;
+using Lidemia.Core.Models.Domain;
 
 namespace Lidemia.Core.Models.Service;
 
@@ -24,5 +25,7 @@ public record SaveProductModel
     string? Sku,
     long? PrimaryPhotoId,
     string? Slug,
-    DeliveryType[]? DeliveryTypes
+    ProductDeliveryOptionsModel? DeliveryTypes,
+    long? CategoryId,
+    IEnumerable<KeyValuePair<string, string>> Specification
 );

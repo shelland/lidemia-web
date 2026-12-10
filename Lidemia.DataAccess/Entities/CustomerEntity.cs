@@ -2,7 +2,7 @@
 
 using Lidemia.Core.Models.Base;
 using Lidemia.Core.Models.Misc.Meta;
-using Lidemia.DataAccess.Abstract;
+using Lidemia.DataAccess.Common.Abstract;
 
 namespace Lidemia.DataAccess.Entities;
 

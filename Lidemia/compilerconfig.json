@@ -30,5 +30,13 @@
   {
     "outputFile": "wwwroot/Pages/Styles/CreateProduct.css",
     "inputFile": "wwwroot/Pages/Styles/CreateProduct.less"
+  },
+  {
+    "outputFile": "wwwroot/Pages/Styles/ShoppingCart.css",
+    "inputFile": "wwwroot/Pages/Styles/ShoppingCart.less"
+  },
+  {
+    "outputFile": "wwwroot/Pages/Styles/SupplierProducts.css",
+    "inputFile": "wwwroot/Pages/Styles/SupplierProducts.less"
   }
 ]

@@ -19,6 +19,9 @@ public static class LoggingServiceCollectionExtensions
 
         var openSearchUrl = configuration["LocalServices:OpenSearch:Url"].NotNull();
 
+        var appName = configuration["AppId:AppName"];
+        var appEnv = configuration["AppId:Environment"];
+
         var logger = new LoggerConfiguration()
             .MinimumLevel.Information()
             .Enrich.FromLogContext()
@@ -26,7 +29,7 @@ public static class LoggingServiceCollectionExtensions
             .WriteTo.Console(outputTemplate: outputTemplate, theme: AnsiConsoleTheme.Code)
             .WriteTo.OpenSearch(new OpenSearchSinkOptions(new Uri(openSearchUrl))
             {
-                IndexFormat = "lidemia-logs-{0:yyyy.MM.dd}",
+                IndexFormat = $"logs-{appName}-{appEnv}-{{0:yyyy.MM.dd}}",
                 AutoRegisterTemplate = true,
             })
             .Filter.ByExcluding(Matching.FromSource("Microsoft"))

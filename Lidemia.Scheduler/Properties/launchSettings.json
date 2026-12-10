@@ -1,13 +1,13 @@
 {
-  "profiles": {
-    "Lidemia.Scheduler": {
-      "commandName": "Project",
-      "environmentVariables": {
-        "DOTNET_ENVIRONMENT": "Local"
-      }
-    },
-    "Container (Dockerfile)": {
-      "commandName": "Docker"
+    "profiles": {
+        "Lidemia.Scheduler": {
+            "commandName": "Project",
+            "environmentVariables": {
+                "DOTNET_ENVIRONMENT": "Local"
+            }
+        },
+        "Container (Dockerfile)": {
+            "commandName": "Docker"
+        }
     }
-  }
 }

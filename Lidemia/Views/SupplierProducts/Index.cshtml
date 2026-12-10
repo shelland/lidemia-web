@@ -1,6 +1,7 @@
 ﻿@using Lidemia.Logic.Extensions
 @using Lidemia.Resources.App
 @using Microsoft.Extensions.Localization
+
 @model Lidemia.Core.Models.Misc.BasePagedListModel<Lidemia.Core.Models.Domain.ProductModel>
 
 @inject IStringLocalizer<AppResources> localizer
@@ -9,7 +10,8 @@
     ViewData.SetBigTitle(localizer["SupplierProductsPageTitle"]);
 }
 
-<a class="btn btn-primary" asp-action="Create" asp-controller="SupplierProducts">@localizer["SupplierProductsCreate"]</a>
+<a class="btn btn-primary" asp-action="Create"
+   asp-controller="SupplierProducts">@localizer["SupplierProductsCreate"]</a>
 
 @if (Model.Items.Any())
 {
@@ -18,6 +20,7 @@
         <thead>
             <tr>
                 <th>@localizer["SupplierProductsListTitle"]</th>
+                <th>@localizer["SupplierProductsListIsVisible"]</th>
                 <th>@localizer["SupplierProductsActions"]</th>
             </tr>
         </thead>
@@ -29,12 +32,40 @@
                 <tr>
                     <td>@product.Title</td>
                     <td>
-                        <a class="btn btn-primary" href="@Url.Action("Edit", "SupplierProducts", new { id = product.Id })">
-                            @localizer["SupplierProductsEdit"]
-                        </a>
-                        <a class="btn btn-primary" href="@Url.Action("Details", "Products", new { id = product.Id })" target="_blank">
-                            @localizer["SupplierProductsViewInStore"]
-                        </a>
+                        @if (product.IsVisible)
+                        {
+                            <i class="uil uil-check product-visible-icon"></i>
+                        }
+                        else
+                        {
+                            <i class="uil uil-times product-hidden-icon"></i>
+                        }
+                    </td>
+                    <td>
+
+                        <div class="dropdown">
+                            <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                @localizer["SupplierProductsActions"]
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="@Url.Action("Edit", "SupplierProducts", new { id = product.Id })">@localizer["SupplierProductsActionEdit"]</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="@Url.Action("Details", "Products", new { id = product.Id, slug = product.Slug })"
+                                       target="_blank">@localizer["SupplierProductsActionView"]</a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="javascript:;"
+                                       onclick="SupplierProducts.setVisibility('@product.Id', @(product.IsVisible ? "false" : "true"))">@localizer["SupplierProductsChangeVisibility"]</a>
+                                </li>
+                            </ul>
+                        </div>
+
                     </td>
                 </tr>
             }
@@ -47,3 +78,58 @@ else
 {
     <h1>@localizer["SupplierProductsListEmpty"]</h1>
 }
+
+<div class="modal fade" tabindex="-1" id="setVisibilityModal">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-body">
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="row">
+                    <div class="col-md-10 offset-md-1">
+                    </div>
+                    <!-- /column -->
+                </div>
+                <!-- /.row -->
+                <h3>@localizer["SupplierProductsSetVisibilityTitle"]</h3>
+                <p class="mt-6">Nullam quis risus eget urna mollis ornare vel eu leo. Donec ullamcorper nulla non metusauctor fringilla.</p>
+
+                <div class="row">
+                    
+                    <div class="col-md-12">
+                        <div class="alert alert-warning fade show d-none" role="alert" id="visibilityWarning">
+                            <div id="errorMessages"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12 d-flex justify-content-center mt-4">
+                        <input type="checkbox" id="visibilityCheck"/><label for="visibilityCheck">Toggle</label>
+                    </div>
+
+                </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Styles
+    {
+        <link rel="stylesheet" href="~/Pages/Styles/SupplierProducts.css" />
+    }
+
+    @section Scripts
+    {
+        <script src="~/Pages/Scripts/SupplierProducts.js"></script>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+ 
+                SupplierProducts.init({
+                    urls: {
+                        setVisibilityStateUrl: '@Url.Action("SetVisibility", "SupplierProducts")'
+                    }
+                });
+
+            });
+        </script>
+
+    }

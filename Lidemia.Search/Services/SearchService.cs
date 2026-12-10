@@ -1,5 +1,6 @@
 // Created on 05/10/2026 by Laserson
 
+using Lidemia.Core.Enums;
 using Lidemia.Core.Models.Configuration;
 using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Misc;
@@ -53,10 +54,6 @@ public class SearchService : ISearchService
 
         if (!string.IsNullOrWhiteSpace(filter.Title))
         {
-            // The title field is indexed with an ngram analyzer, so a "match" query covers partial
-            // (substring) input in any case. A wildcard query cannot do either: it never matches
-            // analyzed ngram terms that contain a space and its "case_insensitive" flag only works
-            // for ASCII characters (no effect on Cyrillic).
             queries.Add(Query<ProductMainInfoModel>.MultiMatch(match => match
                 .Fields(fields => fields.Field(field => field.Title, 2))
                 .Query(filter.Title.Trim())
@@ -65,8 +62,6 @@ public class SearchService : ISearchService
 
         if (!string.IsNullOrEmpty(filter.Tag))
         {
-            // Tags are stored as analyzed text, so the exact-match filter must use the
-            // lowercased "keyword" sub-field instead of the analyzed field itself.
             queries.Add(Query<ProductMainInfoModel>.Term(term => term
                 .Field(field => field.Tags.Suffix(KeywordSubFieldName))
                 .Value(filter.Tag.Trim().ToLowerInvariant())));
@@ -90,6 +85,27 @@ public class SearchService : ISearchService
 
                 return range;
             }));
+        }
+
+        if (filter.Availability?.Contains(ProductAvailabilityType.InStock) == true)
+        {
+            queries.Add(Query<ProductMainInfoModel>.Term(value => value
+                .Field(field => field.Availability)
+                .Value(ProductAvailabilityType.InStock)));
+        }
+
+        if (filter.Availability?.Contains(ProductAvailabilityType.PreOrder) == true)
+        {
+            queries.Add(Query<ProductMainInfoModel>.Term(value => value
+                .Field(field => field.Availability)
+                .Value(ProductAvailabilityType.PreOrder)));
+        }
+
+        if (filter.Availability?.Contains(ProductAvailabilityType.OutOfStock) == true)
+        {
+            queries.Add(Query<ProductMainInfoModel>.Term(value => value
+                .Field(field => field.Availability)
+                .Value(ProductAvailabilityType.OutOfStock)));
         }
 
         QueryContainer query = queries.Count == 0

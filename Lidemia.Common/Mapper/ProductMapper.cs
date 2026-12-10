@@ -50,7 +50,7 @@ public class ProductMapper : IProductMapper
             ShortDescription = entity.ShortDescription,
             Title = entity.Title,
             Tags = entity.Tags,
-            Price = entity.Price.ToPrice(),
+            Price = entity.Price?.ToPrice(),
             PriceUnit = entity.PriceUnit,
             AvailabilityType = entity.AvailabilityType,
             MinQuantity = (decimal?)entity.MinQuantity,
@@ -63,8 +63,10 @@ public class ProductMapper : IProductMapper
             PrimaryPhoto = entity.PrimaryPhoto != null ? this.photoMapper.Map(entity.PrimaryPhoto) : this.photoMapper.GetPlaceholder(),
             Slug = entity.Slug,
             Category = entity.Category != null ? this.productCategoryMapper.Map(entity.Category) : null,
-            DeliveryTypes = entity.DeliveryTypes,
+            DeliveryTypes = new ProductDeliveryOptionsModel(entity.DeliveryTypes.SelfPickupDelivery != null ? new SelfPickupDeliveryOptions(entity.DeliveryTypes.SelfPickupDelivery.SupplierAddressId) : null, entity.DeliveryTypes.SupplierDelivery != null ? new SupplierDeliveryOptions(entity.DeliveryTypes.SupplierDelivery.Options.Select(x => new SupplierDeliveryItemOption(x.DeliveryType, x.RegionId, x.CityId, x.Price))) : null),
             ReviewStats = entity.ReviewStats != null ? this.statsMapper.Map(entity.ReviewStats) : null,
+            Specification = entity.Specification.Items.Select(x => new KeyValuePair<string, string>(x.Name, x.Value)),
+            IsVisible = entity.IsVisible,
             CreateDate = entity.CreateDate,
             UpdateDate = entity.UpdateDate
         };
@@ -89,7 +91,8 @@ public class ProductMainInfoMapper : IProductMainInfoMapper
             Description: source.Description,
             CategoryId: source.CategoryId.GetValueOrDefault(),
             Tags: source.Tags,
-            IsVisible: source.IsVisible
+            IsVisible: source.IsVisible,
+            Availability: source.AvailabilityType
         );
     }
 }

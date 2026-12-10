@@ -1,6 +1,6 @@
 ﻿// Created on 14/11/2026 15:47 by Laserson
 
-using Lidemia.DataAccess.Abstract;
+using Lidemia.DataAccess.Common.Abstract;
 using Lidemia.DataAccess.Entities.Misc;
 
 namespace Lidemia.DataAccess.Entities;

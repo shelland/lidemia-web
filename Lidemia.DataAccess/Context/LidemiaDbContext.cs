@@ -64,10 +64,11 @@ public partial class LidemiaDbContext : DbContext
 
     public DbSet<ChatMessageEntity> ChatMessages => Set<ChatMessageEntity>();
 
+    public DbSet<SupplierBlogEntity> SupplierBlogs => Set<SupplierBlogEntity>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
-
         modelBuilder.HasPostgresExtension("ltree");
 
         OnModelCreatingPartial(modelBuilder);

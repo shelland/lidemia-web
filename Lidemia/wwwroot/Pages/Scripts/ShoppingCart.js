@@ -17,15 +17,49 @@
 
                     ShoppingCart.updateQuantity(productId, quantity);
                 })
-            })
+            });
+
+            const modalElement = document.querySelector("#outOfStockModal");
+            const outOfStockModal = new bootstrap.Modal(modalElement, {
+                focus: true
+            });
+
+            document.querySelectorAll(".out-of-stock-warn").forEach(el => {
+                el.addEventListener("click", function () {
+                    outOfStockModal.show();
+                })
+            });
         },
 
         addToCart: function () {
 
         },
 
-        updateQuantity: function (productId, quantity) {
-            console.log(`${productId}; ${quantity}`);
+        updateQuantity: async function (productId, quantity) {
+            // console.log(`${productId}; ${quantity}`);
+
+            if (ShoppingCart.values.timeout) {
+                clearTimeout(ShoppingCart.values.timeout);
+            }
+
+            ShoppingCart.values.timeout = setTimeout(async function () {
+
+                const response = await window.appFetch(ShoppingCart.urls.addToCartUrl, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        productId: productId,
+                        qty: quantity
+                    })
+                });
+
+                if (!response.ok) {
+
+                }
+
+                const json = await response.json();
+            }, 1000);
+
+
         }
 
     }

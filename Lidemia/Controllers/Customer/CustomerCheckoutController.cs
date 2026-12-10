@@ -3,6 +3,7 @@
 using Lidemia.Common.BusinessLogic.Services.Data.Abstract;
 using Lidemia.Common.Extensions;
 using Lidemia.Core.Attributes;
+using Lidemia.Core.Enums;
 using Lidemia.Core.Errors;
 using Lidemia.Core.Extensions;
 using Lidemia.Core.Models.Domain;
@@ -103,9 +104,10 @@ public class CustomerCheckoutController : BaseController
             return null;
         }
 
-        var products = (await this.productService.GetProducts(cartItems.Select(x => x.Key), cancellationToken)).ToList();
-        var groupedProducts = products.GroupBy(x => x.Supplier.Id);
-        var suppliers = (await this.supplierService.GetSuppliers(products.Select(x => x.Supplier.Id), cancellationToken)).ToDictionary(x => x.Id);
+        var products = (await this.productService.GetProducts(cartItems.Select(x => x.Key),
+            [ProductAvailabilityType.InStock, ProductAvailabilityType.PreOrder], cancellationToken)).ToList();
+        var groupedProducts = products.GroupBy(x => x.Supplier!.Id);
+        var suppliers = (await this.supplierService.GetSuppliers(products.Select(x => x.Supplier!.Id), cancellationToken)).ToDictionary(x => x.Id);
         var supplierAddresses = await this.supplierAddressService.GetAddresses(suppliers.Keys, cancellationToken);
         var groupedAddresses = supplierAddresses.GroupBy(x => x.SupplierId).ToDictionary(x => x.Key, x => x);
 

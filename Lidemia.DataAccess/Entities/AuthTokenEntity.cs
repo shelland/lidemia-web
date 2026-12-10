@@ -1,7 +1,7 @@
 ﻿// Created on 11/12/2021 21:48 by Andrey Laserson
 
 using Lidemia.Core.Enums;
-using Lidemia.DataAccess.Abstract;
+using Lidemia.DataAccess.Common.Abstract;
 
 namespace Lidemia.DataAccess.Entities;
 

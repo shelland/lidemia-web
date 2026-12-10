@@ -7,17 +7,22 @@ using Lidemia.Common.Logic;
 using Lidemia.Common.Logic.Abstract;
 using Lidemia.Common.Mapper;
 using Lidemia.Common.Mapper.Abstract;
+using Lidemia.Common.Validators;
+using Lidemia.Core.Enums;
 using Lidemia.Core.Extensions;
+using Lidemia.Core.Helpers;
 using Lidemia.Core.Models.Bus;
 using Lidemia.Core.Models.Domain;
 using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Misc;
 using Lidemia.Core.Models.Service;
+using Lidemia.DataAccess.Entities;
 using Lidemia.DataAccess.Repository.Abstract;
 using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Scrutor;
+using System.Text.Json;
 
 namespace Lidemia.Common.BusinessLogic.Services.Data;
 
@@ -98,6 +103,10 @@ public class ProductService : BaseDataService, IProductService
             await EnsureOwnership(request.Id.Value, supplierId, cancellationToken);
         }
 
+
+        var DeliveryTypesParsed =
+            JsonSerializer.Deserialize<ProductDeliveryRequestDto>(request.DeliveryTypes, CommonJsonOptions.Options);
+
         var model = new SaveProductModel(
             Id: request.Id,
             ParentId: request.ParentId,
@@ -117,7 +126,14 @@ public class ProductService : BaseDataService, IProductService
             Sku: request.Sku,
             PrimaryPhotoId: request.PrimaryPhotoId,
             Slug: SlugHelper.CreateTransliteratedSlug(request.Title),
-            DeliveryTypes: request.DeliveryTypes
+            DeliveryTypes: new ProductDeliveryOptionsModel(
+                request.DeliveryTypesParsed.SelfPickup != null ? new SelfPickupDeliveryOptions(request.DeliveryTypesParsed.SelfPickup.SupplierAddressId) : null,
+                request.DeliveryTypesParsed.SupplierDelivery != null
+                    ? new SupplierDeliveryOptions(
+                        request.DeliveryTypesParsed.SupplierDelivery.Items.EmptyIfNull().Select(x => new SupplierDeliveryItemOption(x.DeliveryType, x.RegionId, x.CityId, x.Price)))
+                    : null),
+            CategoryId: request.CategoryId,
+            Specification: request.SpecParsed
         );
 
         var result = await this.productRepository.Save(supplierId, model, cancellationToken);
@@ -137,17 +153,32 @@ public class ProductService : BaseDataService, IProductService
         return this.productRepository.EnablePendingDiscounts(now, cancellationToken);
     }
 
-    public async Task SetProductVisibility(long supplierId, SetProductVisibilityRequestDto request, CancellationToken cancellationToken)
+    public async Task<Result> SetProductVisibility(long supplierId, SetProductVisibilityRequestDto request, CancellationToken cancellationToken)
     {
-        await EnsureOwnership(request.ProductId, supplierId, cancellationToken);
+        var product = await EnsureOwnership(request.ProductId, supplierId, cancellationToken);
+
+        if (request.IsVisible)
+        {
+            var validator = new ProductVisibilityStateValidator();
+            var validationResult = await validator.ValidateAsync(product, cancellationToken);
+
+            if (!validationResult.IsValid)
+            {
+                this.logger.LogInformation("Product {Id} visibility failed to change", product.Id);
+                return Result.Fail(validationResult.GetResultErrors());
+            }
+        }
 
         await this.productRepository.SetProductVisibility(request.ProductId, request.IsVisible, cancellationToken);
         this.logger.LogInformation("Product {Id} visibility was changed to {State}", request.ProductId, request.IsVisible);
+
+        return Result.Ok();
     }
 
-    public async Task<IEnumerable<ProductModel>> GetProducts(IEnumerable<long> ids, CancellationToken cancellationToken)
+    public async Task<IEnumerable<ProductModel>> GetProducts(IEnumerable<long> ids, IEnumerable<ProductAvailabilityType>? productAvailabilityType,
+        CancellationToken cancellationToken)
     {
-        var products = await this.productRepository.GetProducts(ids, cancellationToken);
+        var products = await this.productRepository.GetProducts(ids, productAvailabilityType, cancellationToken);
         return products.Select(this.productMapper.Map);
     }
 
@@ -173,7 +204,7 @@ public class ProductService : BaseDataService, IProductService
         return this.productRepository.GetProductSupplier(productId, cancellationToken);
     }
 
-    private async Task EnsureOwnership(long productId, long supplierId, CancellationToken cancellationToken)
+    private async Task<ProductEntity> EnsureOwnership(long productId, long supplierId, CancellationToken cancellationToken)
     {
         var product = (await this.productRepository.GetById(productId, cancellationToken)).NotNull();
 
@@ -181,5 +212,7 @@ public class ProductService : BaseDataService, IProductService
         {
             ThrowNotAuthorized();
         }
+
+        return product;
     }
 }

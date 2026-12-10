@@ -1,6 +1,6 @@
 ﻿// Created on 01/09/2026 13:34 by Laserson
 
-using Lidemia.DataAccess.Abstract;
+using Lidemia.DataAccess.Common.Abstract;
 using LinqToDB.Data;
 using LinqToDB.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;

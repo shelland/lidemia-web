@@ -1,7 +1,7 @@
 ﻿// Created on 16/09/2026 18:38 by Laserson
 
+using Lidemia.DataAccess.Common.Extensions;
 using Lidemia.DataAccess.Entities;
-using Lidemia.DataAccess.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -11,12 +11,18 @@ public class WishListItemEntityConfiguration : IEntityTypeConfiguration<WishList
 {
     public void Configure(EntityTypeBuilder<WishListItemEntity> builder)
     {
-        builder.AddBaseColumns<WishListItemEntity, long>();
-
         builder.HasIndex(x => new
         {
             x.CustomerId,
             x.IsActive
         });
+
+        builder.HasIndex(x => new
+        {
+            x.ProductId,
+            x.CustomerId
+        }).IsUnique();
+
+        builder.AddBaseColumns<WishListItemEntity, long>();
     }
 }

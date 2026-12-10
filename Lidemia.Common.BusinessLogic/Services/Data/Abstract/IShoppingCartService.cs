@@ -11,4 +11,6 @@ public interface IShoppingCartService
     Task AddProduct(long customerId, long productId, int qty, CancellationToken cancellationToken);
 
     Task<Dictionary<long, int>?> GetListItems(long customerId, CancellationToken cancellationToken);
+
+    Task ClearCart(long customerId, CancellationToken cancellationToken);
 }

@@ -57,7 +57,11 @@ public class ProductModel : AbstractEntity<long>
 
     public string? Slug { get; set; }
 
-    public DeliveryType[]? DeliveryTypes { get; set; }
+    public ProductDeliveryOptionsModel DeliveryTypes { get; set; } = null!;
 
     public ProductReviewStatsModel? ReviewStats { get; set; }
+
+    public IEnumerable<KeyValuePair<string, string>> Specification { get; set; } = [];
+
+    public bool IsVisible { get; set; }
 }

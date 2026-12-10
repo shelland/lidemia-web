@@ -71,6 +71,15 @@ namespace Lidemia.Resources.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Add delivery option.
+        /// </summary>
+        public static string CreateProductAddDeliveryRow {
+            get {
+                return ResourceManager.GetString("CreateProductAddDeliveryRow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Availability.
         /// </summary>
         public static string CreateProductAvailabilityType {
@@ -188,6 +197,15 @@ namespace Lidemia.Resources.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Manage supplier addresses.
+        /// </summary>
+        public static string CreateProductManagerSupplierAddresses {
+            get {
+                return ResourceManager.GetString("CreateProductManagerSupplierAddresses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Maximum quantity.
         /// </summary>
         public static string CreateProductMaxQuantity {
@@ -242,6 +260,15 @@ namespace Lidemia.Resources.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Self pickup delivery options.
+        /// </summary>
+        public static string CreateProductSelfPickupDeliveryOptions {
+            get {
+                return ResourceManager.GetString("CreateProductSelfPickupDeliveryOptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Short description.
         /// </summary>
         public static string CreateProductShortDescription {
@@ -256,6 +283,15 @@ namespace Lidemia.Resources.App {
         public static string CreateProductSku {
             get {
                 return ResourceManager.GetString("CreateProductSku", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Supplier delivery options.
+        /// </summary>
+        public static string CreateProductSupplierDeliveryOptions {
+            get {
+                return ResourceManager.GetString("CreateProductSupplierDeliveryOptions", resourceCulture);
             }
         }
         
@@ -418,6 +454,42 @@ namespace Lidemia.Resources.App {
         public static string EnumsProductPriceUnitItemWeight {
             get {
                 return ResourceManager.GetString("EnumsProductPriceUnitItemWeight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Supplier own delivery.
+        /// </summary>
+        public static string EnumSupplierSupplierDeliveryTypeSelfDelivery {
+            get {
+                return ResourceManager.GetString("EnumSupplierSupplierDeliveryTypeSelfDelivery", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Transportation company delivery.
+        /// </summary>
+        public static string EnumSupplierSupplierDeliveryTypeTransportationCompany {
+            get {
+                return ResourceManager.GetString("EnumSupplierSupplierDeliveryTypeTransportationCompany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Self pickup.
+        /// </summary>
+        public static string ProductDetailsDeliverySelfPickup {
+            get {
+                return ResourceManager.GetString("ProductDetailsDeliverySelfPickup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Supplier delivery.
+        /// </summary>
+        public static string ProductDetailsDeliverySupplier {
+            get {
+                return ResourceManager.GetString("ProductDetailsDeliverySupplier", resourceCulture);
             }
         }
         

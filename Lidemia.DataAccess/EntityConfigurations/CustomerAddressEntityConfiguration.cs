@@ -1,7 +1,7 @@
 ﻿// Created on 18/09/2026 19:15 by Laserson
 
+using Lidemia.DataAccess.Common.Extensions;
 using Lidemia.DataAccess.Entities;
-using Lidemia.DataAccess.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -11,8 +11,6 @@ public class CustomerAddressEntityConfiguration : IEntityTypeConfiguration<Custo
 {
     public void Configure(EntityTypeBuilder<CustomerAddressEntity> builder)
     {
-        builder.AddBaseColumns<CustomerAddressEntity, long>();
-
         builder.Property(x => x.Comment).HasMaxLength(500);
 
         builder.HasIndex(x => new
@@ -20,5 +18,7 @@ public class CustomerAddressEntityConfiguration : IEntityTypeConfiguration<Custo
             x.CustomerId,
             x.IsActive
         });
+
+        builder.AddBaseColumns<CustomerAddressEntity, long>();
     }
 }

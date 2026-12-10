@@ -3,7 +3,7 @@
 using Lidemia.Core.Enums;
 using Lidemia.Core.Models.Base;
 using Lidemia.Core.Models.Misc;
-using Lidemia.DataAccess.Abstract;
+using Lidemia.DataAccess.Common.Abstract;
 
 namespace Lidemia.DataAccess.Entities;
 

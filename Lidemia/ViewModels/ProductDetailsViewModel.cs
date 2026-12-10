@@ -12,6 +12,7 @@ public record ProductDetailsViewModel
     ProductModel Product,
     OrderModel? CurrentUserOrder,
     ProductReviewModel? CurrentUserReview,
+    SupplierAddressModel? SupplierSelfPickupAddress,
     IReadOnlyList<PhotoModel> Photos,
     IReadOnlyList<LightProductModel> RelatedProducts,
     IReadOnlyList<ProductReviewModel> RecentReviews

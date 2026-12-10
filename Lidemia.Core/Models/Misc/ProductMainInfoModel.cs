@@ -1,5 +1,7 @@
 ﻿// Created on 04/10/2026 14:50 by Laserson
 
+using Lidemia.Core.Enums;
+
 namespace Lidemia.Core.Models.Misc;
 
 public record ProductMainInfoModel
@@ -8,7 +10,7 @@ public record ProductMainInfoModel
 
     string Title,
 
-    decimal Price,
+    decimal? Price,
 
     long SupplierId,
 
@@ -18,5 +20,7 @@ public record ProductMainInfoModel
 
     string[] Tags,
 
-    bool IsVisible
+    bool IsVisible,
+
+    ProductAvailabilityType? Availability
 );

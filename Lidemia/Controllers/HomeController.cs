@@ -1,3 +1,5 @@
+using Lidemia.Core.Models.Dto.External;
+using Lidemia.ExternalServices.Services.Abstract;
 using Lidemia.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,39 +12,10 @@ public class HomeController : BaseController
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    public async Task<IActionResult> Index([FromServices] ILocalGeoIpApiService grApiService, CancellationToken cancellationToken)
     {
-        /*var products = new List<ProductMainInfoModel>
-        {
-            new(1, "Шоколад молочный", 250, 1, "Супер молочный шоколад", 1, ["шоколад", "молочный"], true),
-            new(2, "Шоколад темный", 280, 1, "Супер темный шоколад", 1, ["шоколад", "темный"], true),
-            new(3, "Шоколад белый", 200, 1, "Супер белый шоколад", 1, ["шоколад", "белый"], true)
-        };
-
-        searchService.RebuildIndex(products);
-
-        // searchService.UpdateInIndex(new ProductMainInfoModel(1, "Шоколад молочный", 250)).Wait();
-        logger.LogInformation("Hello, {Guid}", Guid.NewGuid());
-
-        var results = searchService.Search(new ProductsListFilterModel
-        {
-            Title = "белы"
-        }).Result; */
-
-        //var pro
-
-        //searchService.RebuildIndex(products);
-        // var prods = productService.GetProductsForSearchIndex(CancellationToken.None).Result;
-        // searchService.RebuildIndex(prods).Wait();
-
-
-        //var results = searchService.Search(new ProductsListFilterModel
-        //{
-        //    Title = "шоко"
-        //}).Result;
-        
+        // var kek = await grApiService.MakeRequest(new GeoIpApiServiceRequestModel("5.130.71.209", null), cancellationToken);
         var viewModel = new HomePageViewModel();
-
         return View(viewModel);
     }
 }

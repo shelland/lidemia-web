@@ -10,10 +10,13 @@ using Lidemia.Logic;
 using Lidemia.Logic.Extensions;
 using Lidemia.ServiceDefaults;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc.Razor;
+using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using System.Net;
 
 namespace Lidemia;
 
@@ -32,6 +35,13 @@ public class Program
         builder.Services.Configure<ApplicationSettingsModel>(builder.Configuration.GetSection("Application"));
         builder.Services.Configure<IntegrationsSettingsModel>(builder.Configuration.GetSection("Integrations"));
         builder.Services.Configure<StorageSettingsModel>(builder.Configuration.GetSection("Storage"));
+
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.KnownProxies.Clear();
+            options.KnownProxies.Add(IPAddress.Parse("172.18.0.1"));
+        });
 
         builder.Services
             .AddDataProtection()
@@ -94,6 +104,13 @@ public class Program
             opts.Configuration = builder.Configuration["LocalServices:Redis:ConnectionString"];
         });
 
+        var dbContextTypes = builder
+            .Services
+            .Where(sd => sd.ServiceType.IsSubclassOf(typeof(DbContext)) && !sd.ServiceType.IsAbstract)
+            .Select(sd => sd.ServiceType)
+            .Distinct()
+            .ToList();
+        
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.
@@ -106,7 +123,7 @@ public class Program
 
         app.MapDefaultEndpoints();
         app.UseStaticFiles();
-        // app.UseWhen(x => !x.Request.Path.StartsWithSegments("/metrics"), x => x.UseMiddleware<CorrelationIdMiddleware>());
+        app.UseWhen(x => !x.Request.Path.StartsWithSegments("/metrics"), x => x.UseMiddleware<CorrelationIdMiddleware>());
         app.UseRateLimiter();
         app.MapControllers();
         app.UseRouting();
@@ -114,7 +131,7 @@ public class Program
         app.UseAuthorization();
         app.UseRequestLocalization();
 
-        app.MapStaticAssets().DisableHttpMetrics();
+        // app.MapStaticAssets().DisableHttpMetrics();
         app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
@@ -126,9 +143,8 @@ public class Program
         app.MapHealthChecks("/healthz").DisableHttpMetrics();
 
         app.AddBundles();
-
-
-        await app.RunMigrations();
+        
+        await app.RunMigrations(dbContextTypes);
         await app.RunAsync();
     }
 }

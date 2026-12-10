@@ -6,9 +6,9 @@ using Lidemia.Core.Errors;
 using Lidemia.Core.Extensions;
 using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Misc;
+using Lidemia.DataAccess.Common.Extensions;
 using Lidemia.DataAccess.Context;
 using Lidemia.DataAccess.Entities;
-using Lidemia.DataAccess.Extensions;
 using Lidemia.DataAccess.Repository.Abstract;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -65,7 +65,8 @@ public class SupplierOrderRepository : ISupplierOrderRepository
 
     public async Task<IPagedList<SupplierOrderEntity>> GetSupplierOrders(long supplierId, SupplierOrdersFilterModel filter, CancellationToken cancellationToken)
     {
-        var orders = this.context.SupplierOrders.AsActive()
+        var orders = this.context.SupplierOrders
+            .AsActive()
             .Include(x => x.Order)
             .Include(x => x.CustomerAddress)
             .Include(x => x.Order)
@@ -92,7 +93,8 @@ public class SupplierOrderRepository : ISupplierOrderRepository
 
     public Task<SupplierOrderEntity?> GetSupplierOrder(long id, long supplierId, CancellationToken cancellationToken)
     {
-        return this.context.SupplierOrders.AsActive()
+        return this.context.SupplierOrders
+            .AsActive()
             .Include(x => x.Order)
             .ThenInclude(x => x.Customer)
             .FirstOrDefaultAsync(x => x.Id == id && x.SupplierId == supplierId, cancellationToken: cancellationToken);
@@ -101,7 +103,8 @@ public class SupplierOrderRepository : ISupplierOrderRepository
     public async Task<IReadOnlyList<SupplierOrderEntity>> GetCustomerSupplierOrders(long customerId, long supplierId, int limit,
         CancellationToken cancellationToken)
     {
-        return await this.context.SupplierOrders.AsActive()
+        return await this.context.SupplierOrders
+            .AsActive()
             .Include(x => x.Order)
             .ThenInclude(x => x.Customer)
             .Where(x => x.SupplierId == supplierId

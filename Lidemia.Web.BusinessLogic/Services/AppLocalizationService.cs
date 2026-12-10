@@ -1,5 +1,6 @@
 ﻿// Created on 29/12/2021 22:09 by shell
 
+using Lidemia.Core.Models.Localization;
 using System.Collections.Immutable;
 using System.Globalization;
 using Lidemia.Core.Models.Misc;
@@ -12,7 +13,7 @@ namespace Lidemia.Web.BusinessLogic.Services;
 [ServiceDescriptor<IAppLocalizationService>(ServiceLifetime.Singleton)]
 public class AppLocalizationService : IAppLocalizationService
 {
-    private readonly ImmutableHashSet<string> supportedCultures = new HashSet<string>(["ru", "en"]).ToImmutableHashSet();
+    private static readonly ImmutableHashSet<string> supportedCultures = new HashSet<string>(["ru", "en"]).ToImmutableHashSet();
 
     public AppCulture CurrentCulture
     {
@@ -30,4 +31,9 @@ public class AppLocalizationService : IAppLocalizationService
     }
 
     public CultureInfo CurrentCultureInfo { get; } = Thread.CurrentThread.CurrentCulture;
+
+    public string? GetLocalizedString(LocalizableString localizableString)
+    {
+        return CurrentCulture.Culture == "en" ? localizableString.En : localizableString.Ru;
+    }
 }

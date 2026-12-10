@@ -3,7 +3,7 @@
 using Lidemia.Core.Enums;
 using Lidemia.Core.Models.Base;
 using Lidemia.Core.Models.Misc.Meta;
-using Lidemia.DataAccess.Abstract;
+using Lidemia.DataAccess.Common.Abstract;
 using Lidemia.DataAccess.Entities.Misc;
 
 namespace Lidemia.DataAccess.Entities;
@@ -30,7 +30,7 @@ public class ProductEntity : IHasId<long>, IDbEntity, IHasMetadata<ProductMetada
 
     public string? Description { get; set; }
 
-    public decimal Price { get; set; }
+    public decimal? Price { get; set; }
 
     public long? PrimaryPhotoId { get; set; }
 
@@ -62,9 +62,7 @@ public class ProductEntity : IHasId<long>, IDbEntity, IHasMetadata<ProductMetada
 
     public ProductAvailabilityType? AvailabilityType { get; set; }
 
-    public DeliveryType[]? DeliveryTypes { get; set; }
-
-    public long[]? SupplierAddresses { get; set; }
+    public ProductDeliveryDbModel DeliveryTypes { get; set; } = ProductDeliveryDbModel.Default;
 
     public double? AvailableUnits { get; set; }
 

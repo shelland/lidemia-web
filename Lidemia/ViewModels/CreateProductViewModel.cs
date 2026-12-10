@@ -8,5 +8,9 @@ public record CreateProductViewModel
 (
     ProductModel? Product,
     IEnumerable<PhotoModel> Photos,
-    IEnumerable<ProductCategoryModel> Categories
+    IEnumerable<ProductCategoryModel> Categories,
+    IEnumerable<SupplierAddressModel> SupplierAddresses,
+    IEnumerable<CityModel> Cities,
+    IEnumerable<RegionModel> Regions,
+    IEnumerable<CountryModel> Countries
 );

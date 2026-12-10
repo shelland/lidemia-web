@@ -29,10 +29,12 @@ public class ShoppingCartService : IShoppingCartService
             return null;
         }
 
-        var products = (await this.productService.GetProducts(cart.Items.Select(x => x.ProductId), cancellationToken))
+        var products = (await this.productService.GetProducts(cart.Items.Select(x => x.ProductId), null, cancellationToken))
             .ToDictionary(x => x.Id, x => x);
 
-        return cart.Items.Select(x => new ShoppingCartItem(Product: products[x.ProductId], Qty: x.Qty));
+        return cart.Items
+            .Where(x => products.ContainsKey(x.ProductId))
+            .Select(x => new ShoppingCartItem(Product: products[x.ProductId], Qty: x.Qty));
     }
 
     public Task AddProduct(long customerId, long productId, int qty, CancellationToken cancellationToken)
@@ -43,5 +45,10 @@ public class ShoppingCartService : IShoppingCartService
     public Task<Dictionary<long, int>?> GetListItems(long customerId, CancellationToken cancellationToken)
     {
         return this.shoppingCartRepository.GetListItems(customerId, cancellationToken);
+    }
+
+    public Task ClearCart(long customerId, CancellationToken cancellationToken)
+    {
+        return this.shoppingCartRepository.ClearCart(customerId, cancellationToken);
     }
 }

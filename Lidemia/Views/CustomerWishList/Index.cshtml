@@ -10,7 +10,6 @@
     ViewData.SetBigTitle(localizer["CustomerWishListPageTitle"]);
 }
 
-
 @if (Model.Items.Any())
 {
     <div class="grid grid-view projects-masonry shop mb-13">
@@ -19,13 +18,13 @@
             {
                 <div class="project item col-md-6 col-xl-3">
                     <figure class="rounded mb-6">
-                        <img src="@item.Product.PrimaryPhoto?.OriginalFilePath"/>
-                        <a class="item-like" href="#" data-bs-toggle="white-tooltip" title="Add to wishlist">
-                            <i class="uil uil-heart"></i>
+                        <img src="@item.Product.PrimaryPhoto?.OriginalFilePath" />
+                        <a class="item-like" href="#" data-bs-toggle="white-tooltip" title="Add to wishlist" data-product-id="@item.Product.Id">
+                            <i class="uil uil-times"></i>
                         </a>
-                        <a class="item-view" href="#" data-bs-toggle="white-tooltip" title="Quick view">
+                       @*  <a class="item-view" href="#" data-bs-toggle="white-tooltip" title="Quick view" data-product-id="@item.Product.Id">
                             <i class="uil uil-eye"></i>
-                        </a>
+                        </a> *@
                         <a href="#" class="item-cart"><i class="uil uil-shopping-bag"></i> Add to Cart</a>
                         <span class="avatar bg-pink text-white w-10 h-10 position-absolute text-uppercase fs-13" style="top: 1rem; left: 1rem;">
                             <span>Sale!</span>
@@ -74,4 +73,21 @@ else
         </div>
         <!-- /.row -->
     </div>
+}
+
+@section Scripts
+{
+    <script src="~/Pages/Scripts/WishList.js"></script>
+                
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+            WishList.init({
+                urls: {
+                    removeFromListUrl: '@Url.Action("Delete", "CustomerWishList")'
+                }
+            })
+        });
+
+    </script>
 }

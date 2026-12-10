@@ -17,10 +17,43 @@
             this.initPlugins();
             this.renderImagesPreview();
             this.initCategories();
+            this.addSpecRow();
 
             if (CreateProduct.values.product) {
                 this.loadProduct();
             }
+        },
+
+        initDelivery: function () {
+            var product = CreateProduct.values.product;
+            var options = product && product.deliveryTypes && product.deliveryTypes.supplierDelivery
+                ? product.deliveryTypes.supplierDelivery.options
+                : null;
+
+            if (!options) {
+                return;
+            }
+
+            options.forEach(function (option) {
+                CreateProduct.addDeliveryRow({
+                    deliveryType: option.deliveryType,
+                    countryId: CreateProduct.getCountryIdByRegion(option.regionId),
+                    regionId: option.regionId,
+                    cityId: option.cityId
+                });
+            });
+        },
+
+        getCountryIdByRegion: function (regionId) {
+            if (!regionId) {
+                return null;
+            }
+
+            var region = CreateProduct.values.regions.filter(function (item) {
+                return String(item.id) === String(regionId);
+            })[0];
+
+            return region ? region.countryId : null;
         },
 
         bindEvents: function () {
@@ -35,6 +68,32 @@
 
             document.getElementById("hasDiscount").addEventListener("change", function () {
                 CreateProduct.toggleDiscountSection(this.checked);
+            });
+
+            document.querySelector("#addSpecRowBtn").addEventListener("click", function () {
+                CreateProduct.addSpecRow();
+            });
+
+            document.querySelector("#addDeliveryRowBtn").addEventListener("click", function () {
+                CreateProduct.addDeliveryRow();
+            });
+
+            document.querySelector("#deliverySelfPickup").addEventListener("change", function (evt) {
+                if (evt.target.checked) {
+                    document.querySelector("#selfPickupDeliveryOptions").classList.remove("d-none");
+                }
+                else {
+                    document.querySelector("#selfPickupDeliveryOptions").classList.add("d-none");
+                }
+            });
+
+            document.querySelector("#deliverySupplier").addEventListener("change", function (evt) {
+                if (evt.target.checked) {
+                    document.querySelector("#supplierDeliveryOptions").classList.remove("d-none");
+                }
+                else {
+                    document.querySelector("#supplierDeliveryOptions").classList.add("d-none");
+                }
             });
         },
 
@@ -55,6 +114,7 @@
             CreateProduct.values.tagify.addTags(product.tags);
 
             this.loadDiscount(product);
+            this.initDelivery();
         },
 
         loadDiscount: function (product) {
@@ -457,12 +517,39 @@
                 formData.append("removedPhotoIds", photoId);
             });
 
-            const checkedDeliveryTypes = document.querySelectorAll("input[name=delivery-type]:checked");
-            const checkedDeliveryTypesValues = [...checkedDeliveryTypes].map(checkbox => checkbox.value);
+            var deliveryTypes = {};
 
-            checkedDeliveryTypesValues.forEach(function (type) {
-                formData.append("deliveryTypes", type);
-            })
+            if (document.querySelector("#deliverySelfPickup").checked) {
+                deliveryTypes.selfPickup = {
+                    supplierAddressId: document.querySelector("#supplierAddress").value
+                };
+            }
+
+            if (document.querySelector("#deliverySupplier").checked) {
+
+                deliveryTypes.supplierDelivery = {
+                    items: CreateProduct.getDeliveryItems()
+                }
+            }
+
+            formData.append("deliveryTypes", JSON.stringify(deliveryTypes));
+
+            if (document.querySelector(".category-check:checked").value) {
+                formData.append("categoryId", document.querySelector(".category-check:checked").value);
+            }
+
+            const spec = [];
+
+            document.querySelectorAll(".kv-row").forEach(row => {
+                const key = row.querySelector('.kv-key').value.trim();
+                const value = row.querySelector('.kv-value').value;
+
+                if (key !== '') {
+                    spec.push({ key: key, value: value });
+                }
+            });
+
+            formData.append("specification", JSON.stringify(spec));
 
             const response = await window.appFetch(CreateProduct.urls.saveProductUrl, {
                 method: "POST",
@@ -489,7 +576,7 @@
         initCategories: function () {
             const tree = new CategoryTree(
                 document.getElementById("tree"),
-                categories,
+                CreateProduct.values.categories,
                 {
                     onChange(id, node) {
                         // statusEl.textContent = node ? `${node.name} (${id}; ${node.parentPath})` : "none";
@@ -500,7 +587,135 @@
 
             if (CreateProduct.values.product && CreateProduct.values.product.category.id) {
                 tree.select(product.category.id);
-            }            
+            }
+        },
+
+        addSpecRow: function (key = '', value = '') {
+            const row = document.createElement('div');
+            row.className = 'kv-row';
+
+            row.innerHTML = `<div class="row mt-3">
+        <div class="col-lg-5"><input type="text" class="form-control kv-key" placeholder="Key" value="${key}"></div>
+        <div class="col-lg-5"><input type="text" class="form-control kv-value" placeholder="Value" value="${value}"></div>
+        <div class="col-lg-1"><a class="btn btn-secondary remove-btn">X</a></div>
+        </div>`;
+
+            // Remove row handler
+            row.querySelector('.remove-btn').addEventListener('click', () => {
+                row.remove();
+            });
+
+            document.querySelector("#kv-container").appendChild(row);
+        },
+
+        createDeliveryTypeOptions: function (selected) {
+            return CreateProduct.values.supplierDeliveryTypes.map(function (item) {
+                var isSelected = String(item.value) === String(selected);
+
+                return `<option value="${item.value}"${isSelected ? " selected" : ""}>${item.text}</option>`;
+            }).join("");
+        },
+
+        createCountryOptions: function (selected) {
+            return CreateProduct.values.countries.map(function (item) {
+                var isSelected = String(item.id) === String(selected);
+
+                return `<option value="${item.id}"${isSelected ? " selected" : ""}>${item.name}</option>`;
+            }).join("");
+        },
+
+        createRegionOptions: function (countryId, selected) {
+            var regions = CreateProduct.values.regions.filter(function (item) {
+                return String(item.countryId) === String(countryId);
+            });
+
+            return regions.map(function (item) {
+                var isSelected = String(item.id) === String(selected);
+
+                return `<option value="${item.id}"${isSelected ? " selected" : ""}>${item.name}</option>`;
+            }).join("");
+        },
+
+        createCityOptions: function (regionId, selected) {
+            var cities = CreateProduct.values.cities.filter(function (item) {
+                return String(item.regionId) === String(regionId);
+            });
+
+            return cities.map(function (item) {
+                var isSelected = String(item.id) === String(selected);
+
+                return `<option value="${item.id}"${isSelected ? " selected" : ""}>${item.name}</option>`;
+            }).join("");
+        },
+
+        addDeliveryRow: function (data) {
+            data = data || {};
+
+            if (!data.countryId && CreateProduct.values.countries.length) {
+                data.countryId = CreateProduct.values.countries[0].id;
+            }
+
+            const row = document.createElement('div');
+            row.className = 'delivery-row mt-3';
+
+            row.innerHTML = `<div class="row g-3 align-items-end">
+        <div class="col-12 col-md-3">
+            <select class="form-control delivery-type">${CreateProduct.createDeliveryTypeOptions(data.deliveryType)}</select>
+        </div>
+        <div class="col-12 col-md-3">
+            <select class="form-control delivery-country">${CreateProduct.createCountryOptions(data.countryId)}</select>
+        </div>
+        <div class="col-12 col-md-3">
+            <select class="form-control delivery-region">${CreateProduct.createRegionOptions(data.countryId, data.regionId)}</select>
+        </div>
+        <div class="col-12 col-md-2">
+            <select class="form-control delivery-city">${CreateProduct.createCityOptions(data.regionId, data.cityId)}</select>
+        </div>
+        <div class="col-12 col-md-1">
+            <a class="btn btn-secondary remove-btn w-100">X</a>
+        </div>
+        </div>`;
+
+            var countrySelect = row.querySelector('.delivery-country');
+            var regionSelect = row.querySelector('.delivery-region');
+            var citySelect = row.querySelector('.delivery-city');
+
+            countrySelect.addEventListener('change', function () {
+                regionSelect.innerHTML = CreateProduct.createRegionOptions(this.value, null);
+                citySelect.innerHTML = CreateProduct.createCityOptions(regionSelect.value, null);
+            });
+
+            regionSelect.addEventListener('change', function () {
+                citySelect.innerHTML = CreateProduct.createCityOptions(this.value, null);
+            });
+
+            row.querySelector('.remove-btn').addEventListener('click', function () {
+                row.remove();
+            });
+
+            document.querySelector("#delivery-container").appendChild(row);
+        },
+
+        getDeliveryItems: function () {
+            const items = [];
+
+            document.querySelectorAll("#delivery-container .delivery-row").forEach(row => {
+                const deliveryType = row.querySelector('.delivery-type').value;
+                const regionId = row.querySelector('.delivery-region').value;
+                const cityId = row.querySelector('.delivery-city').value;
+
+                if (deliveryType === '') {
+                    return;
+                }
+
+                items.push({
+                    deliveryType: Number(deliveryType),
+                    regionId: regionId !== '' ? regionId : null,
+                    cityId: cityId !== '' ? cityId : null
+                });
+            });
+
+            return items;
         }
 
     }

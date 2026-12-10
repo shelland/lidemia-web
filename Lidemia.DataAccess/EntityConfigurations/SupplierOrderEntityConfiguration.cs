@@ -1,7 +1,7 @@
 ﻿// Created on 04/11/2026 14:40 by Laserson
 
+using Lidemia.DataAccess.Common.Extensions;
 using Lidemia.DataAccess.Entities;
-using Lidemia.DataAccess.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -11,7 +11,6 @@ public class SupplierOrderEntityConfiguration : IEntityTypeConfiguration<Supplie
 {
     public void Configure(EntityTypeBuilder<SupplierOrderEntity> builder)
     {
-        builder.AddBaseColumns<SupplierOrderEntity, long>();
         builder.Property(x => x.Items).AsJsonb();
 
         builder.HasIndex(x => new
@@ -33,5 +32,7 @@ public class SupplierOrderEntityConfiguration : IEntityTypeConfiguration<Supplie
             x.SupplierId,
             x.IsActive
         });
+
+        builder.AddBaseColumns<SupplierOrderEntity, long>();
     }
 }

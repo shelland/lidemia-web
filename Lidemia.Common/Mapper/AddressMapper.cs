@@ -138,6 +138,11 @@ public class CountryMapper : ICountryMapper
 {
     public CountryModel? Map(CountryEntity? source)
     {
+        if (source == null)
+        {
+            return null;
+        }
+
         return new CountryModel
         {
             Id = source.Id,
@@ -151,6 +156,11 @@ public class RegionMapper : IRegionMapper
 {
     public RegionModel? Map(RegionEntity? source)
     {
+        if (source == null)
+        {
+            return null;
+        }
+
         return new RegionModel
         {
             Id = source.Id,
@@ -165,6 +175,11 @@ public class CityMapper : ICityMapper
 {
     public CityModel? Map(CityEntity? source)
     {
+        if (source == null)
+        {
+            return null;
+        }
+
         return new CityModel
         {
             Id = source.Id,

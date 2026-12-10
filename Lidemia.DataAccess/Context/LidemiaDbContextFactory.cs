@@ -1,6 +1,6 @@
 ﻿// Created on 02/09/2026 21:20 by Laserson
 
-using Lidemia.DataAccess.Extensions;
+using Lidemia.DataAccess.Common.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -13,7 +13,7 @@ public class LidemiaDbContextFactory : IDesignTimeDbContextFactory<LidemiaDbCont
         var optionsBuilder = new DbContextOptionsBuilder<LidemiaDbContext>();
         const string connectionString = "Host=127.0.0.1;Port=5432;Database=lidemia-dev;Username=postgres;Password=postgres";
         
-        optionsBuilder.ConfigureDbContext(connectionString, null);
+        optionsBuilder.ConfigureDbContext(connectionString, LidemiaDbContext.Logger, null);
         return new LidemiaDbContext(optionsBuilder.Options);
     }
 }

@@ -1,11 +1,12 @@
 ﻿// Created on 01/09/2026 14:39 by Laserson
 
 using FluentResults;
+using Lidemia.Core.Enums;
 using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Misc;
 using Lidemia.Core.Models.Service;
+using Lidemia.DataAccess.Common.Abstract;
 using Lidemia.DataAccess.Entities;
-using Lidemia.DataAccess.Repository.Abstract.Base;
 using X.PagedList;
 
 namespace Lidemia.DataAccess.Repository.Abstract;
@@ -26,7 +27,8 @@ public interface IProductRepository : IRepository<ProductEntity, long>
 
     Task SetProductVisibility(long productId, bool isVisible, CancellationToken cancellationToken);
 
-    Task<IEnumerable<ProductEntity>> GetProducts(IEnumerable<long> ids, CancellationToken cancellationToken);
+    Task<IEnumerable<ProductEntity>> GetProducts(IEnumerable<long> ids, IEnumerable<ProductAvailabilityType>? productAvailabilityType,
+        CancellationToken cancellationToken);
 
     Task<IReadOnlyList<LightProductModel>> GetRelatedProducts(long categoryId, long currentProductId, int count = 3,
         CancellationToken cancellationToken = default);

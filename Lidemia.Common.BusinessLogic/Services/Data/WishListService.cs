@@ -1,5 +1,6 @@
 ﻿// Created on 19/10/2026 22:16 by Laserson
 
+using FluentResults;
 using Lidemia.Common.BusinessLogic.Services.Data.Abstract;
 using Lidemia.Common.Mapper;
 using Lidemia.Common.Mapper.Abstract;
@@ -42,5 +43,10 @@ public class WishListService : IWishListService
             TotalCount = items.TotalItemCount,
             TotalPages = items.PageCount
         };
+    }
+
+    public Task<Result> RemoveItem(long productId, long customerId, CancellationToken cancellationToken)
+    {
+        return this.wishListItemRepository.RemoveItem(productId, customerId, cancellationToken);
     }
 }

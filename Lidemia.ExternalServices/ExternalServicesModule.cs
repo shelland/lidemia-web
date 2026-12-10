@@ -12,7 +12,12 @@ public static class ExternalServicesModule
         services.AddHttpClient(nameof(HttpEmailService));
         services.AddHttpClient(nameof(RecaptchaService));
         services.AddHttpClient(nameof(GeoIpApiService));
+        services.AddHttpClient(nameof(LocalGeoIpApiService));
 
+        services.Scan(x => x.FromAssemblyOf<IExternalServicesModule>().AddClasses().UsingAttributes());
+        
         return services;
     }
 }
+
+public interface IExternalServicesModule;

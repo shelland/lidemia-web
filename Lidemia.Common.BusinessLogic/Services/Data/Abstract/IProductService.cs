@@ -1,6 +1,7 @@
 ﻿// Created on 02/09/2026 20:09 by Laserson
 
 using FluentResults;
+using Lidemia.Core.Enums;
 using Lidemia.Core.Models.Domain;
 using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Misc;
@@ -21,9 +22,10 @@ public interface IProductService
 
     Task<Result<(int Enabled, int Disabled)>> EnablePendingDiscounts(CancellationToken cancellationToken);
 
-    Task SetProductVisibility(long supplierId, SetProductVisibilityRequestDto request, CancellationToken cancellationToken);
+    Task<Result> SetProductVisibility(long supplierId, SetProductVisibilityRequestDto request, CancellationToken cancellationToken);
 
-    Task<IEnumerable<ProductModel>> GetProducts(IEnumerable<long> ids, CancellationToken cancellationToken);
+    Task<IEnumerable<ProductModel>> GetProducts(IEnumerable<long> ids, IEnumerable<ProductAvailabilityType>? productAvailabilityType,
+        CancellationToken cancellationToken);
 
     Task<IReadOnlyList<LightProductModel>> GetRelatedProducts(long categoryId, long currentProductId, int count = 3, CancellationToken cancellationToken = default);
 

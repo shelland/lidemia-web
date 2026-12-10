@@ -11,9 +11,14 @@
         },
 
         bindEvents: function () {
-            document.querySelector("#addReviewBtn").addEventListener("click", () => {
-                ProductDetails.loadReviewForm();
-            });
+
+            const reviewBtn = document.querySelector("#addReviewBtn");
+
+            if (reviewBtn) {
+                reviewBtn.addEventListener("click", () => {
+                    ProductDetails.loadReviewForm();
+                });
+            }
         },
 
         addToCart: async function () {

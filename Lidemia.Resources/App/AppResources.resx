@@ -250,4 +250,28 @@
   <data name="EditSupplierProfileLogoProcessing" xml:space="preserve">
     <value>The logo has been uploaded and is being processed. Refresh the page in a moment to see it.</value>
   </data>
+  <data name="EnumSupplierSupplierDeliveryTypeSelfDelivery" xml:space="preserve">
+    <value>Supplier own delivery</value>
+  </data>
+  <data name="EnumSupplierSupplierDeliveryTypeTransportationCompany" xml:space="preserve">
+    <value>Transportation company delivery</value>
+  </data>
+  <data name="ProductDetailsDeliverySelfPickup" xml:space="preserve">
+    <value>Self pickup</value>
+  </data>
+  <data name="CreateProductAddDeliveryRow" xml:space="preserve">
+    <value>Add delivery option</value>
+  </data>
+  <data name="CreateProductSupplierDeliveryOptions" xml:space="preserve">
+    <value>Supplier delivery options</value>
+  </data>
+  <data name="CreateProductSelfPickupDeliveryOptions" xml:space="preserve">
+    <value>Self pickup delivery options</value>
+  </data>
+  <data name="CreateProductManagerSupplierAddresses" xml:space="preserve">
+    <value>Manage supplier addresses</value>
+  </data>
+  <data name="ProductDetailsDeliverySupplier" xml:space="preserve">
+    <value>Supplier delivery</value>
+  </data>
 </root>

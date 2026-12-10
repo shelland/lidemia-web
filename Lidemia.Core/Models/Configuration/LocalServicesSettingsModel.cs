@@ -11,6 +11,8 @@ public class LocalServicesSettingsModel
     public RabbitSettings Rabbit { get; set; } = null!;
 
     public MinioSettings Minio { get; set; } = null!;
+
+    public GeoIpServiceSettings GeoIpService { get; set; } = null!;
 }
 
 public class MinioSettings
@@ -43,4 +45,9 @@ public class SeqSettings
 
 public class RabbitSettings
 {
+}
+
+public class GeoIpServiceSettings
+{
+    public string BaseUrl { get; set; }
 }

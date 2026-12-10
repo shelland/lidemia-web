@@ -1,5 +1,6 @@
 ﻿// Created on 01/09/2026 16:37 by Laserson
 
+using Lidemia.AnalyticsDataAccess;
 using Lidemia.Common;
 using Lidemia.Common.BusinessLogic;
 using Lidemia.DataAccess;
@@ -16,7 +17,7 @@ public static class ModulesExtensions
     {
         services
             .AddDataAccessModule(configuration)
-            .AddCommonBusinessLogicModule(configuration)
+            .AddAnalyticsDataAccessModule(configuration)
             .AddCommonBusinessLogicModule(configuration)
             .AddWebBusinessLogicModule()
             .AddSearchModule(configuration)

@@ -28,15 +28,23 @@ public class SupplierProductsController : BaseController
     private readonly IPublishEndpoint publishEndpoint;
     private readonly IProductPhotoService productPhotoService;
     private readonly IProductCategoryService productCategoryService;
+    private readonly ISupplierAddressService supplierAddressService;
+
+    private readonly ICountryService countryService;
+    private readonly IRegionService regionService;
+    private readonly ICityService cityService;
     private readonly ILogger<SupplierProductsController> logger;
 
-    public SupplierProductsController(
-        IProductService productService,
+    public SupplierProductsController(IProductService productService,
         IValidator<SaveProductRequestDto> validator,
         IObjectStorageService objectStorageService,
         IPublishEndpoint publishEndpoint,
         IProductPhotoService productPhotoService,
         IProductCategoryService productCategoryService,
+        ISupplierAddressService supplierAddressService,
+        ICountryService countryService,
+        IRegionService regionService,
+        ICityService cityService,
         ILogger<SupplierProductsController> logger)
     {
         this.productService = productService;
@@ -45,7 +53,11 @@ public class SupplierProductsController : BaseController
         this.publishEndpoint = publishEndpoint;
         this.productPhotoService = productPhotoService;
         this.productCategoryService = productCategoryService;
+        this.supplierAddressService = supplierAddressService;
         this.logger = logger;
+        this.countryService = countryService;
+        this.regionService = regionService;
+        this.cityService = cityService;
     }
 
     [HttpGet]
@@ -58,7 +70,12 @@ public class SupplierProductsController : BaseController
     [HttpGet("Create")]
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
-        return View(new CreateProductViewModel(null, [], await GetCategories(cancellationToken)));
+        var countries = await this.countryService.GetCountries(cancellationToken);
+        var regions = await this.regionService.GetRegions(null, cancellationToken);
+        var cities = await this.cityService.GetCities(null, cancellationToken);
+        var supplierAddresses = await this.supplierAddressService.GetAddresses([RequireEntityId], cancellationToken);
+
+        return View(new CreateProductViewModel(null, [], await GetCategories(cancellationToken), supplierAddresses, cities, regions, countries));
     }
 
     [HttpGet("Edit/{id:long}")]
@@ -71,8 +88,22 @@ public class SupplierProductsController : BaseController
             return RedirectToAction("Index");
         }
 
+        var countries = await this.countryService.GetCountries(cancellationToken);
+        var regions = await this.regionService.GetRegions(null, cancellationToken);
+        var cities = await this.cityService.GetCities(null, cancellationToken);
+
         var photos = await this.productPhotoService.GetProductPhotos(id, cancellationToken);
-        var viewModel = new CreateProductViewModel(product, photos, await GetCategories(cancellationToken));
+        var supplierAddresses = await this.supplierAddressService.GetAddresses([RequireEntityId], cancellationToken);
+        
+        var viewModel = new CreateProductViewModel(
+            Product: product, 
+            Photos: photos, 
+            Categories: await GetCategories(cancellationToken),
+            SupplierAddresses: 
+            supplierAddresses, 
+            Cities: cities, 
+            Regions: regions,
+            Countries: countries);
 
         return View("Create", viewModel);
     }
@@ -87,7 +118,7 @@ public class SupplierProductsController : BaseController
             return new ErrorResultInfo(validationResult.GetErrors());
         }
 
-        var result = await productService.Save(RequireEntityId, request, cancellationToken);
+        var result = await this.productService.Save(RequireEntityId, request, cancellationToken);
 
         if (!result.IsSuccess)
         {
@@ -119,8 +150,8 @@ public class SupplierProductsController : BaseController
     [HttpPost("SetVisibility")]
     public async Task<ResultInfo> SetVisibility([FromBody] SetProductVisibilityRequestDto request, CancellationToken cancellationToken)
     {
-        await this.productService.SetProductVisibility(RequireEntityId, request, cancellationToken);
-        return ResultInfo.Ok;
+        var result = await this.productService.SetProductVisibility(RequireEntityId, request, cancellationToken);
+        return result.IsSuccess ? ResultInfo.Ok : new ErrorResultInfo(result.Errors.Select(x => x.Message));
     }
 
     private async Task<IReadOnlyList<ObjectStorageUploadResult>> UploadProductImages(long productId, List<IFormFile>? images,

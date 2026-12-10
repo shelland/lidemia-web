@@ -3,8 +3,8 @@
 using FluentResults;
 using Lidemia.Core.Enums;
 using Lidemia.Core.Models.Service;
+using Lidemia.DataAccess.Common.Abstract;
 using Lidemia.DataAccess.Entities;
-using Lidemia.DataAccess.Repository.Abstract.Base;
 
 namespace Lidemia.DataAccess.Repository.Abstract;
 

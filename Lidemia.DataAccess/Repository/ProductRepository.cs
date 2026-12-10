@@ -7,9 +7,10 @@ using Lidemia.Core.Extensions;
 using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Misc;
 using Lidemia.Core.Models.Service;
+using Lidemia.DataAccess.Common.Extensions;
 using Lidemia.DataAccess.Context;
 using Lidemia.DataAccess.Entities;
-using Lidemia.DataAccess.Extensions;
+using Lidemia.DataAccess.Entities.Misc;
 using Lidemia.DataAccess.Repository.Abstract;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -50,6 +51,13 @@ public class ProductRepository : IProductRepository
     {
         long productId;
 
+        var deliveryModel = new ProductDeliveryDbModel(
+            model.DeliveryTypes?.SelfPickupDelivery != null ? new SelfPickupDeliveryDbOptions(model.DeliveryTypes.SelfPickupDelivery.SupplierAddressId) : null,
+            model.DeliveryTypes?.SupplierDelivery != null
+                ? new SupplierDeliveryDbOptions(
+                    model.DeliveryTypes.SupplierDelivery.Options.Select(x => new SupplierDeliveryItemDbOption(x.DeliveryType, x.RegionId, x.CityId, x.Price)))
+                : null);
+
         if (model.Id.HasValue)
         {
             var affectedRows = await this.context.Products
@@ -70,8 +78,11 @@ public class ProductRepository : IProductRepository
                         .SetProperty(e => e.DiscountStartDate, model.DiscountStartDate)
                         .SetProperty(e => e.DiscountEndDate, model.DiscountEndDate)
                         .SetProperty(e => e.Tags, model.Tags ?? [])
-                        .SetProperty(e => e.DeliveryTypes, model.DeliveryTypes)
-                        .SetProperty(e => e.Slug, model.Slug),
+                        .SetProperty(e => e.DeliveryTypes, deliveryModel)
+                        .SetProperty(e => e.Slug, model.Slug)
+                        .SetProperty(e => e.CategoryId, model.CategoryId)
+                        .SetProperty(e => e.Specification,
+                            new ProductSpecificationDbModel(model.Specification.Select(s => new ProductSpecificationItemDbModel(s.Key, s.Value)))),
                     cancellationToken: cancellationToken);
 
             if (affectedRows == 0)
@@ -101,8 +112,10 @@ public class ProductRepository : IProductRepository
                 DiscountStartDate = model.DiscountStartDate,
                 DiscountEndDate = model.DiscountEndDate,
                 Tags = model.Tags ?? [],
-                DeliveryTypes = model.DeliveryTypes,
-                Slug = model.Slug
+                DeliveryTypes = deliveryModel,
+                Slug = model.Slug,
+                CategoryId = model.CategoryId,
+                Specification = new ProductSpecificationDbModel(model.Specification.Select(x => new ProductSpecificationItemDbModel(x.Key, x.Value)))
             };
 
             this.context.Products.Add(product);
@@ -166,17 +179,22 @@ public class ProductRepository : IProductRepository
             .ExecuteUpdateAsync(x => x.SetProperty(e => e.IsVisible, isVisible), cancellationToken: cancellationToken);
     }
 
-    public async Task<IEnumerable<ProductEntity>> GetProducts(IEnumerable<long> ids, CancellationToken cancellationToken)
+    public async Task<IEnumerable<ProductEntity>> GetProducts(IEnumerable<long> ids, IEnumerable<ProductAvailabilityType>? productAvailabilityType,
+        CancellationToken cancellationToken)
     {
-        var products = await this.context
+        var products = this.context
             .Products
             .AsActive()
             .Include(x => x.PrimaryPhoto)
             .Include(x => x.Supplier)
-            .Where(x => ids.Contains(x.Id))
-            .ToListAsync(cancellationToken: cancellationToken);
+            .Where(x => ids.Contains(x.Id) && x.IsVisible);
 
-        return products;
+        if (productAvailabilityType != null)
+        {
+            products = products.Where(x => x.AvailabilityType != null && productAvailabilityType.Contains(x.AvailabilityType.Value));
+        }
+
+        return await products.ToListAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<LightProductModel>> GetRelatedProducts(long categoryId, long currentProductId, int count = 3,
@@ -184,8 +202,8 @@ public class ProductRepository : IProductRepository
     {
         var products = await this.context.Products
             .AsActive()
-            .Where(x => x.CategoryId == categoryId && x.Id != currentProductId)
-            .Select(x => new LightProductModel(x.Id, x.Title!, x.Price))
+            .Where(x => x.CategoryId == categoryId && x.Id != currentProductId && x.IsVisible)
+            .Select(x => new LightProductModel(x.Id, x.Title!, x.Price!.Value))
             .OrderBy(x => Guid.NewGuid())
             .Take(count)
             .ToListAsync(cancellationToken: cancellationToken);

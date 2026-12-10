@@ -1,4 +1,9 @@
-﻿<footer class="bg-dark text-inverse mt-3">
+﻿@using Lidemia.Resources.App
+@using Microsoft.Extensions.Localization
+
+@inject IStringLocalizer<AppResources> localizer
+
+<footer class="bg-dark text-inverse mt-3">
     <div class="container pt-13 pt-md-15 pb-7">
         <div class="row gy-6 gy-lg-0">
             <div class="col-lg-4">
@@ -14,10 +19,11 @@
                 <div class="widget">
                     <h4 class="widget-title text-white mb-3">Need Help?</h4>
                     <ul class="list-unstyled text-reset mb-0">
-                        <li><a href="#">Support</a></li>
-                        <li><a href="#">Get Started</a></li>
-                        <li><a href="#">Terms of Use</a></li>
-                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="@Url.Action("Support", "Go")">@localizer["FooterSupportLink"]</a></li>
+                        <li><a href="@Url.Action("TermsOfUse", "Go")">@localizer["FooterTermsOfUseLink"]</a></li>
+                        <li><a href="@Url.Action("CustomerTermsOfView", "Go")">@localizer["FooterCustomerTermsOfUseLink"]</a></li>
+                        <li><a href="@Url.Action("SupplierTermsOfUse", "Go")">@localizer["FooterSupplierTermsOfUseLink"]</a></li>
+                        <li><a href="@Url.Action("PrivacyPolicy", "Go")">@localizer["FooterPrivacyPolicyLink"]</a></li>
                     </ul>
                 </div>
                 <!-- /.widget -->

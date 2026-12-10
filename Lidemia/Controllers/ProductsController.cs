@@ -19,6 +19,7 @@ public class ProductsController : BaseController
     private readonly IProductReviewService productReviewService;
     private readonly IOrderService orderService;
     private readonly IProductsProvider productsProvider;
+    private readonly ISupplierAddressService supplierAddressService;
     private readonly IRedisService redisService;
 
     public ProductsController(
@@ -29,6 +30,7 @@ public class ProductsController : BaseController
         IProductReviewService productReviewService,
         IOrderService orderService,
         IProductsProvider productsProvider,
+        ISupplierAddressService supplierAddressService,
         IRedisService redisService)
     {
         this.productService = productService;
@@ -38,6 +40,7 @@ public class ProductsController : BaseController
         this.productReviewService = productReviewService;
         this.orderService = orderService;
         this.productsProvider = productsProvider;
+        this.supplierAddressService = supplierAddressService;
         this.redisService = redisService;
     }
 
@@ -74,6 +77,9 @@ public class ProductsController : BaseController
         var photos = await this.productPhotoService.GetProductPhotos(product.Id, cancellationToken);
         var relatedProducts = await this.productService.GetRelatedProducts(product.Category!.Id, product.Id, cancellationToken: cancellationToken);
         var reviews = await this.productReviewService.GetRecentReviews(product.Id, cancellationToken: cancellationToken);
+        var supplierSelfPickupAddress = product.DeliveryTypes.SelfPickupDelivery != null
+            ? await this.supplierAddressService.GetById(product.DeliveryTypes.SelfPickupDelivery.SupplierAddressId, cancellationToken)
+            : null;
 
         var isAbleToPurchase = EntityId != null && EntityType == EntityType.Customer;
         int? itemsInCart = null;
@@ -90,6 +96,7 @@ public class ProductsController : BaseController
             Product: product,
             CurrentUserOrder: EntityId != null ? await this.orderService.GetUserProductLastOrder(RequireEntityId, product.Id, cancellationToken) : null,
             CurrentUserReview: EntityId != null ? await this.productReviewService.GetUserReview(RequireEntityId, product.Id, cancellationToken) : null,
+            SupplierSelfPickupAddress: supplierSelfPickupAddress,
             Photos: photos,
             RelatedProducts: relatedProducts,
             RecentReviews: reviews
