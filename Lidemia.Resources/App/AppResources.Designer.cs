@@ -476,6 +476,24 @@ namespace Lidemia.Resources.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string GenericCancel {
+            get {
+                return ResourceManager.GetString("GenericCancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save.
+        /// </summary>
+        public static string GenericSave {
+            get {
+                return ResourceManager.GetString("GenericSave", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Self pickup.
         /// </summary>
         public static string ProductDetailsDeliverySelfPickup {
@@ -508,6 +526,24 @@ namespace Lidemia.Resources.App {
         public static string ProductDetailsSpec {
             get {
                 return ResourceManager.GetString("ProductDetailsSpec", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All cities.
+        /// </summary>
+        public static string ProductDetailsSupplierDeliveryAllCities {
+            get {
+                return ResourceManager.GetString("ProductDetailsSupplierDeliveryAllCities", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All regions.
+        /// </summary>
+        public static string ProductDetailsSupplierDeliveryAllRegions {
+            get {
+                return ResourceManager.GetString("ProductDetailsSupplierDeliveryAllRegions", resourceCulture);
             }
         }
         

@@ -103,10 +103,6 @@ public class ProductService : BaseDataService, IProductService
             await EnsureOwnership(request.Id.Value, supplierId, cancellationToken);
         }
 
-
-        var DeliveryTypesParsed =
-            JsonSerializer.Deserialize<ProductDeliveryRequestDto>(request.DeliveryTypes, CommonJsonOptions.Options);
-
         var model = new SaveProductModel(
             Id: request.Id,
             ParentId: request.ParentId,
@@ -130,7 +126,7 @@ public class ProductService : BaseDataService, IProductService
                 request.DeliveryTypesParsed.SelfPickup != null ? new SelfPickupDeliveryOptions(request.DeliveryTypesParsed.SelfPickup.SupplierAddressId) : null,
                 request.DeliveryTypesParsed.SupplierDelivery != null
                     ? new SupplierDeliveryOptions(
-                        request.DeliveryTypesParsed.SupplierDelivery.Items.EmptyIfNull().Select(x => new SupplierDeliveryItemOption(x.DeliveryType, x.RegionId, x.CityId, x.Price)))
+                        request.DeliveryTypesParsed.SupplierDelivery.Items.EmptyIfNull().Select(x => new SupplierDeliveryItemOption(x.DeliveryType, x.RegionId, x.CityId, x.Price, x.Comment)))
                     : null),
             CategoryId: request.CategoryId,
             Specification: request.SpecParsed

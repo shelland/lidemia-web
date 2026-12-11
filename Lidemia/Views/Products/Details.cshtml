@@ -1,5 +1,6 @@
 ﻿@using Lidemia.Core.Enums
 @using Lidemia.Core.Extensions
+@using Lidemia.Logic
 @using Lidemia.Logic.Extensions
 @using Lidemia.Resources.App
 @using Microsoft.Extensions.Localization
@@ -7,6 +8,7 @@
 @model Lidemia.ViewModels.ProductDetailsViewModel
 
 @inject IStringLocalizer<AppResources> localizer
+@inject InMemoryDictionaries dictionaries
 
 @{
     ViewData.SetTitle(Model.Product.Title);
@@ -146,7 +148,6 @@
         
         <div class="card mt-3 p-3">
             
-           
             @if (Model.SupplierSelfPickupAddress != null)
             {
                 <ul class="icon-list bullet-bg bullet-soft-primary mb-0">
@@ -165,14 +166,9 @@
                     {
                         <li>
                             <span><i class="uil uil-check"></i></span>
-                            <span>@localizer["ProductDetailsDeliverySupplier"]<br /><b>@type.DeliveryType.GetLocalizedDisplayName()</b></span>
+                            <span>@localizer["ProductDetailsDeliverySupplier"]<br /><b onclick="ProductDetails.showDeliveryDetails(this)" class="delivery-item-details" data-comment="@type.Comment" data-price="@type.Price">@type.DeliveryType.GetLocalizedDisplayName()</b> @(type.RegionId == -1 ? localizer["ProductDetailsSupplierDeliveryAllRegions"] : dictionaries.Regions[type.RegionId].Name), @(type.CityId == -1 ? localizer["ProductDetailsSupplierDeliveryAllCities"] : dictionaries.Cities[type.CityId].Name)</span>
                         </li>
                     }
-
-                    @* <li>
-                        <span><i class="uil uil-check"></i></span>
-                        <span>@localizer["ProductDetailsDeliverySupplier"]<br/><b>@Model.SupplierSelfPickupAddress.ToString()</b></span>
-                    </li> *@
                 </ul>
             }
 
@@ -180,7 +176,6 @@
         
         <div class="card  bg-soft-primary mt-3">
             <div class="card-body shadow-lg">
-                
                 
                 <div class="row gx-md-8 gy-8">
                     <div class="col-lg-12">
@@ -784,15 +779,20 @@
         <div class="modal-content">
             <div class="modal-body">
                 <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-
                 <div id="reviewFormWrapper"></div>
-
             </div>
-            <!--/.modal-body -->
         </div>
-        <!--/.modal-content -->
     </div>
-    <!--/.modal-dialog -->
+</div>
+
+<div class="modal fade" id="deliveryDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content">
+            <div class="modal-body">
+                <h2>@localizer["ProductDetailsSupplierDeliveryDetails"]</h2>
+            </div>
+        </div>
+    </div>
 </div>
 
 @section Styles
@@ -801,18 +801,18 @@
     <link rel="stylesheet" href="~/Pages/Styles/ProductDetails.css" />
 
     <!script type="application/ld+json">
-                            {
-                                "@@context": "https://schema.org/",
-                                "@@type": "Product",
-                                "name": "@Model.Product.Title",
-                                "description": "@Model.Product.ShortDescription"
-                                "productID": "@Model.Product.Id",
-                                "aggregateRating": {
-                                    "@@type": "AggregateRating",
-                                    "ratingValue": @(Model.Product.ReviewStats?.AverageRatingOverall ?? 0),
-                                    "reviewCount": @(Model.Product.ReviewStats?.TotalRates ?? 0)
-                                }
-                            }
+    {
+        "@@context": "https://schema.org/",
+        "@@type": "Product",
+        "name": "@Model.Product.Title",
+        "description": "@Model.Product.ShortDescription"
+        "productID": "@Model.Product.Id",
+        "aggregateRating": {
+            "@@type": "AggregateRating",
+            "ratingValue": @(Model.Product.ReviewStats?.AverageRatingOverall ?? 0),
+            "reviewCount": @(Model.Product.ReviewStats?.TotalRates ?? 0)
+        }
+    }
     </!script>
 }
 
@@ -825,7 +825,7 @@
 
     <script>
 
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
 
             ProductDetails.init({
                 values: {

@@ -16,7 +16,11 @@
     "errors.supplier.logo.fileEmpty": "Выберите файл логотипа",
     "errors.supplier.logo.fileTooLarge": "Файл слишком большой. Максимальный размер — 5 МБ",
     "errors.supplier.logo.unsupportedFormat": "Неподдерживаемый формат файла",
-    "errors.signin.invalidCredentials": "Неверные учетные данные"
+    "errors.signin.invalidCredentials": "Неверные учетные данные",
+
+    "productDetails": {
+        "supplierDeliveryType": "Тип доставки"
+    }
 };
 
 window.ClientResources = ClientResources;

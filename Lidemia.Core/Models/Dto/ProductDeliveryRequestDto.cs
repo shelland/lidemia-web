@@ -3,7 +3,7 @@
 using Lidemia.Core.Enums;
 
 namespace Lidemia.Core.Models.Dto;
-//{"selfPickup":{"supplierAddressId":"2"},"supplierDelivery":{}}
+
 public record ProductDeliveryRequestDto
 (
     SelfPickup? SelfPickup,
@@ -23,7 +23,8 @@ public record SupplierDelivery
 public record SupplierDeliveryItem
 (
     SupplierDeliveryType DeliveryType,
-    long? RegionId,
-    long? CityId,
-    decimal? Price
+    long RegionId,
+    long CityId,
+    decimal? Price,
+    string? Comment
 );

@@ -274,4 +274,16 @@
   <data name="ProductDetailsDeliverySupplier" xml:space="preserve">
     <value>Supplier delivery</value>
   </data>
+  <data name="ProductDetailsSupplierDeliveryAllRegions" xml:space="preserve">
+    <value>All regions</value>
+  </data>
+  <data name="ProductDetailsSupplierDeliveryAllCities" xml:space="preserve">
+    <value>All cities</value>
+  </data>
+  <data name="GenericSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="GenericCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
 </root>

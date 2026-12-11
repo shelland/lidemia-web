@@ -63,7 +63,7 @@ public class ProductMapper : IProductMapper
             PrimaryPhoto = entity.PrimaryPhoto != null ? this.photoMapper.Map(entity.PrimaryPhoto) : this.photoMapper.GetPlaceholder(),
             Slug = entity.Slug,
             Category = entity.Category != null ? this.productCategoryMapper.Map(entity.Category) : null,
-            DeliveryTypes = new ProductDeliveryOptionsModel(entity.DeliveryTypes.SelfPickupDelivery != null ? new SelfPickupDeliveryOptions(entity.DeliveryTypes.SelfPickupDelivery.SupplierAddressId) : null, entity.DeliveryTypes.SupplierDelivery != null ? new SupplierDeliveryOptions(entity.DeliveryTypes.SupplierDelivery.Options.Select(x => new SupplierDeliveryItemOption(x.DeliveryType, x.RegionId, x.CityId, x.Price))) : null),
+            DeliveryTypes = new ProductDeliveryOptionsModel(entity.DeliveryTypes.SelfPickupDelivery != null ? new SelfPickupDeliveryOptions(entity.DeliveryTypes.SelfPickupDelivery.SupplierAddressId) : null, entity.DeliveryTypes.SupplierDelivery != null ? new SupplierDeliveryOptions(entity.DeliveryTypes.SupplierDelivery.Options.Select(x => new SupplierDeliveryItemOption(x.DeliveryType, x.RegionId, x.CityId, x.Price, x.Comment))) : null),
             ReviewStats = entity.ReviewStats != null ? this.statsMapper.Map(entity.ReviewStats) : null,
             Specification = entity.Specification.Items.Select(x => new KeyValuePair<string, string>(x.Name, x.Value)),
             IsVisible = entity.IsVisible,

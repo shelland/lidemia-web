@@ -39,7 +39,9 @@
                     deliveryType: option.deliveryType,
                     countryId: CreateProduct.getCountryIdByRegion(option.regionId),
                     regionId: option.regionId,
-                    cityId: option.cityId
+                    cityId: option.cityId,
+                    price: option.price,
+                    comment: option.comment
                 });
             });
         },
@@ -626,7 +628,7 @@
 
         createRegionOptions: function (countryId, selected) {
             var regions = CreateProduct.values.regions.filter(function (item) {
-                return String(item.countryId) === String(countryId);
+                return String(item.countryId) === String(countryId) || item.countryId === "0";
             });
 
             return regions.map(function (item) {
@@ -638,7 +640,7 @@
 
         createCityOptions: function (regionId, selected) {
             var cities = CreateProduct.values.cities.filter(function (item) {
-                return String(item.regionId) === String(regionId);
+                return String(item.regionId) === String(regionId) || item.regionId === "0";
             });
 
             return cities.map(function (item) {
@@ -655,12 +657,22 @@
                 data.countryId = CreateProduct.values.countries[0].id;
             }
 
+            if (!data.price) {
+                data.price = "0";
+            }
+
+            if (!data.comment) {
+                data.comment = "";
+            }
+
             const row = document.createElement('div');
             row.className = 'delivery-row mt-3';
 
-            row.innerHTML = `<div class="row g-3 align-items-end">
-        <div class="col-12 col-md-3">
-            <select class="form-control delivery-type">${CreateProduct.createDeliveryTypeOptions(data.deliveryType)}</select>
+            row.innerHTML = `<h3>DeliveryType</h3><div class="row g-3 align-items-end">
+        <div class="col-12 col-md-2">
+            <label>${ClientResources.productDetails.supplierDeliveryType}
+                <select class="form-select delivery-type" id="deliveryCountry">${CreateProduct.createDeliveryTypeOptions(data.deliveryType)}</select>
+            </label>
         </div>
         <div class="col-12 col-md-3">
             <select class="form-control delivery-country">${CreateProduct.createCountryOptions(data.countryId)}</select>
@@ -672,13 +684,20 @@
             <select class="form-control delivery-city">${CreateProduct.createCityOptions(data.regionId, data.cityId)}</select>
         </div>
         <div class="col-12 col-md-1">
+            <input type="text" class="form-control delivery-price" value="${data.price}" />
+        </div>
+        <div class="col-12 col-md-1">
             <a class="btn btn-secondary remove-btn w-100">X</a>
         </div>
+        <label>Comment
+            <div class="col-12 col-md-12"><textarea class="w-100 form-control delivery-comment">${data.comment}</textarea>
+        </label>
         </div>`;
 
             var countrySelect = row.querySelector('.delivery-country');
             var regionSelect = row.querySelector('.delivery-region');
             var citySelect = row.querySelector('.delivery-city');
+            // var price = row.querySelector('.delivery-price');
 
             countrySelect.addEventListener('change', function () {
                 regionSelect.innerHTML = CreateProduct.createRegionOptions(this.value, null);
@@ -703,7 +722,8 @@
                 const deliveryType = row.querySelector('.delivery-type').value;
                 const regionId = row.querySelector('.delivery-region').value;
                 const cityId = row.querySelector('.delivery-city').value;
-
+                const price = row.querySelector('.delivery-price').value;
+                const comment = row.querySelector('.delivery-comment').value;
                 if (deliveryType === '') {
                     return;
                 }
@@ -711,7 +731,9 @@
                 items.push({
                     deliveryType: Number(deliveryType),
                     regionId: regionId !== '' ? regionId : null,
-                    cityId: cityId !== '' ? cityId : null
+                    cityId: cityId !== '' ? cityId : null,
+                    price: price,
+                    comment: comment
                 });
             });
 

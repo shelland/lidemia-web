@@ -11,9 +11,11 @@ using Lidemia.Core.Models.Domain;
 using Lidemia.Core.Models.Dto;
 using Lidemia.Core.Models.Misc;
 using Lidemia.Core.Models.Service;
+using Lidemia.Resources.App;
 using Lidemia.ViewModels;
 using MassTransit;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace Lidemia.Controllers.Supplier;
 
@@ -29,10 +31,10 @@ public class SupplierProductsController : BaseController
     private readonly IProductPhotoService productPhotoService;
     private readonly IProductCategoryService productCategoryService;
     private readonly ISupplierAddressService supplierAddressService;
-
     private readonly ICountryService countryService;
     private readonly IRegionService regionService;
     private readonly ICityService cityService;
+    private readonly IStringLocalizer<AppResources> localizer;
     private readonly ILogger<SupplierProductsController> logger;
 
     public SupplierProductsController(IProductService productService,
@@ -45,6 +47,7 @@ public class SupplierProductsController : BaseController
         ICountryService countryService,
         IRegionService regionService,
         ICityService cityService,
+        IStringLocalizer<AppResources> localizer,
         ILogger<SupplierProductsController> logger)
     {
         this.productService = productService;
@@ -54,10 +57,11 @@ public class SupplierProductsController : BaseController
         this.productPhotoService = productPhotoService;
         this.productCategoryService = productCategoryService;
         this.supplierAddressService = supplierAddressService;
-        this.logger = logger;
         this.countryService = countryService;
         this.regionService = regionService;
         this.cityService = cityService;
+        this.localizer = localizer;
+        this.logger = logger;
     }
 
     [HttpGet]
@@ -94,15 +98,27 @@ public class SupplierProductsController : BaseController
 
         var photos = await this.productPhotoService.GetProductPhotos(id, cancellationToken);
         var supplierAddresses = await this.supplierAddressService.GetAddresses([RequireEntityId], cancellationToken);
-        
+
+        var allRegionsNode = new RegionModel
+        {
+            Id = -1,
+            Name = this.localizer["SupplierProductsDeliveryAllRegions"]
+        };
+
+        var allCitiesNode = new CityModel
+        {
+            Id = -1,
+            Name = this.localizer["SupplierProductsDeliveryAllCities"]
+        };
+
         var viewModel = new CreateProductViewModel(
-            Product: product, 
-            Photos: photos, 
+            Product: product,
+            Photos: photos,
             Categories: await GetCategories(cancellationToken),
-            SupplierAddresses: 
-            supplierAddresses, 
-            Cities: cities, 
-            Regions: regions,
+            SupplierAddresses:
+            supplierAddresses,
+            Cities: cities.Prepend(allCitiesNode),
+            Regions: regions.Prepend(allRegionsNode),
             Countries: countries);
 
         return View("Create", viewModel);

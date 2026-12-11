@@ -183,4 +183,16 @@
   <data name="ProductDetailsDeliverySupplier" xml:space="preserve">
     <value>Доставка продавца</value>
   </data>
+  <data name="ProductDetailsSupplierDeliveryAllRegions" xml:space="preserve">
+    <value>Все регионы</value>
+  </data>
+  <data name="ProductDetailsSupplierDeliveryAllCities" xml:space="preserve">
+    <value>Все города</value>
+  </data>
+  <data name="GenericSave" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="GenericCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
 </root>

@@ -29,7 +29,7 @@ public class SupplierSignUpController : BaseController
         this.validator = validator;
     }
 
-    [HttpGet]
+    [HttpGet("Welcome")]
     public IActionResult Welcome()
     {
         return View();

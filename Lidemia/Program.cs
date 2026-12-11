@@ -143,6 +143,8 @@ public class Program
         app.MapHealthChecks("/healthz").DisableHttpMetrics();
 
         app.AddBundles();
+
+        await app.Services.GetRequiredService<InMemoryDictionaries>().Init();
         
         await app.RunMigrations(dbContextTypes);
         await app.RunAsync();

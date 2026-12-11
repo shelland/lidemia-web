@@ -55,7 +55,8 @@ public class ProductRepository : IProductRepository
             model.DeliveryTypes?.SelfPickupDelivery != null ? new SelfPickupDeliveryDbOptions(model.DeliveryTypes.SelfPickupDelivery.SupplierAddressId) : null,
             model.DeliveryTypes?.SupplierDelivery != null
                 ? new SupplierDeliveryDbOptions(
-                    model.DeliveryTypes.SupplierDelivery.Options.Select(x => new SupplierDeliveryItemDbOption(x.DeliveryType, x.RegionId, x.CityId, x.Price)))
+                    model.DeliveryTypes.SupplierDelivery.Options.Select(x =>
+                        new SupplierDeliveryItemDbOption(x.DeliveryType, x.RegionId, x.CityId, x.Price, x.Comment)))
                 : null);
 
         if (model.Id.HasValue)

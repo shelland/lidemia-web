@@ -23,7 +23,8 @@ public record SupplierDeliveryOptions
 public record SupplierDeliveryItemOption
 (
     SupplierDeliveryType DeliveryType,
-    long? RegionId,
-    long? CityId,
-    decimal? Price
+    long RegionId,
+    long CityId,
+    decimal? Price,
+    string? Comment
 );

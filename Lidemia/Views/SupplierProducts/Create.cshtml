@@ -22,8 +22,8 @@
         .Prepend(new SelectListItem(string.Empty, string.Empty));
 
     var supplierDeliveryTypeItems = EnumExtensions
-        .GetValues<SupplierDeliveryType>()
-        .Prepend(new SelectListItem(string.Empty, string.Empty));
+        .GetValues<SupplierDeliveryType>();
+        //.Prepend(new SelectListItem(string.Empty, string.Empty));
 
     long? primaryPhotoId = Model.Product?.PrimaryPhoto?.Id;
 
@@ -234,7 +234,7 @@
                 </div>
 
                 <div id="supplierDeliveryOptions" class="@(hasSupplierDelivery ? "" : "d-none")">
-                    <h2>@localizer["CreateProductSupplierDeliveryOptions"]</h2>
+                    <h2 class="mt-3">@localizer["CreateProductSupplierDeliveryOptions"]</h2>
 
                     <a class="btn btn-primary mt-3" href="javascript:;" id="addDeliveryRowBtn">@localizer["CreateProductAddDeliveryRow"]</a>
 
@@ -247,8 +247,9 @@
         </div>
     </div>
 
-    <div class="mb-3">
-        <a class="btn btn-primary mt-3" id="saveBtn">@localizer["CreateProductSaveBtn"]</a>
+    <div class="mb-3 mt-3">
+        <a class="btn btn-primary" id="saveBtn">@localizer["GenericSave"]</a>
+        <a class="btn btn-secondary" href="@Url.Action("Index", "SupplierProducts")">@localizer["GenericCancel"]</a>
     </div>
 
 </form>
@@ -285,7 +286,6 @@
         const cities = @Html.Raw(Model.Cities.Serialize());
         const regions = @Html.Raw(Model.Regions.Serialize());
         const countries = @Html.Raw(Model.Countries.Serialize());
-
 
         var product = @(Model.Product != null ? Html.Raw(Model.Product.Serialize()) : "null");
         var photos = @(Html.Raw(Model.Photos.Serialize()));

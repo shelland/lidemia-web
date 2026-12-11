@@ -292,6 +292,19 @@
             });           
 
             modal.show();
+        },
+
+        showDeliveryDetails: function (sender) {
+            console.log(sender.dataset.price);
+
+            const modalWindow = document.querySelector("#deliveryDetailsModal");
+            const modal = bootstrap.Modal.getOrCreateInstance(modalWindow);
+
+            // modalWindow.addEventListener("shown.bs.modal", () => {
+                
+            // });
+
+            modal.show();
         }
 
     }
